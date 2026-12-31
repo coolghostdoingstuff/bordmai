@@ -1,6 +1,6 @@
 | Asset | Where from | Licence |
 |---|---|---|
-| Card finder and mark reader (`public/card-reader/finder.onnx`, `reader.onnx`) | Trained from zero by `training/train.py`, only on pictures drawn by `training/cards.py` and `training/scenes.py` (later also photos of the owner's deck) | Ours. No foreign weights or pictures |
+| Card finder and mark reader (`public/card-reader/finder.onnx`, `reader.onnx`) | Trained from zero by `training/train.py`, only on pictures drawn by `training/cards.py` and `training/scenes.py` and, since the evening of 31 Dec 2026, on five cards cut from a photo of the deck that is played with (the photo is not in the repo) | Ours. No foreign weights or pictures |
 | ONNX Runtime Web 1.31.1 (`public/card-reader/ort/`), copied unchanged from npm | https://github.com/microsoft/onnxruntime | MIT, `public/card-reader/ort/LICENSE`, goes with the copy (npm carries no licence file: the standard text with the copyright line of its code) |
 | IBM Plex Sans Thai, weights 500 and 700, Thai and Latin (`src/fonts/*.woff2`) | npm package `@fontsource/ibm-plex-sans-thai` 6.0.0, files unchanged | SIL Open Font License 1.1, `src/fonts/LICENSE`; the build puts it beside the fonts |
 | Cards, suits, court figures J Q K, card back (`src/art.ts`) | drawn for this app as SVG, 31 Dec 2026; no picture or card set from outside was used | ours |

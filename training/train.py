@@ -20,6 +20,7 @@ torch.set_num_threads(2)
 DEV = "mps" if torch.backends.mps.is_available() else "cpu"
 FILL = 0.72  # part of the crop height the mark takes; reader.mjs uses the same number
 SIDE = 256
+NEW = "data/train-played"  # scenes.py ... played
 
 
 def load(dirs):
@@ -27,6 +28,10 @@ def load(dirs):
     for d in dirs:
         for f in sorted(glob.glob(f"{d}/labels-*.json")):
             rows += [dict(r, file=f"{d}/{r['file']}") for r in json.load(open(f))]
+        if d == NEW and os.path.exists(d):  # as many of the older frames as there are new ones
+            new = [r for r in rows if r["file"].startswith(d + "/")]
+            old = [r for r in rows if not r["file"].startswith(d + "/")]
+            rows = random.Random(2).sample(old, min(len(old), len(new))) + new
     random.Random(1).shuffle(rows)
     k = len(rows) // 10
     return rows[k:], rows[:k]
@@ -161,6 +166,8 @@ def crops_of(row):
             out.append((crop(im, m["x"], m["y"], m["a"], m["h"]), m["rank"], m["suit"]))
         elif m["rank_seen"] < 0.3:
             out.append((crop(im, m["x"], m["y"], m["a"], m["h"]), 13, 0))
+        elif m["rank_seen"] >= 0.85:  # the suit is hidden: 4 = any suit, so that it is never read as a sure one
+            out.append((crop(im, m["x"], m["y"], m["a"], m["h"]), m["rank"], 4))
     for m in seen[:1]:  # something else on or near the cards
         d, t = m["h"] * rng.uniform(0.9, 4), rng.uniform(-np.pi, np.pi)
         x, y = m["x"] + d * np.cos(t), m["y"] + d * np.sin(t)
@@ -216,7 +223,7 @@ def reader_batch(x, train):
 
 def main():
     what, steps = sys.argv[1], int(sys.argv[2])
-    rows, val = load(["data/train"] + (["data/train-photos"] if os.path.exists("data/train-photos") else []))
+    rows, val = load(["data/train"] + [d for d in ("data/train-photos", NEW) if os.path.exists(d)])
     net = (Finder() if what == "finder" else Reader()).to(DEV)
     if len(sys.argv) > 3:
         old, new = torch.load(sys.argv[3], map_location=DEV), net.state_dict()
@@ -257,7 +264,8 @@ def main():
             out = net(reader_batch(x, True))
             r, q = r.to(DEV), q.to(DEV)
             real = r < 13
-            loss = F.cross_entropy(out[:, :14], r, label_smoothing=0.03) + (F.cross_entropy(out[:, 14:], q, label_smoothing=0.03, reduction="none") * real).sum() / real.sum()
+            q = torch.where((q == 4)[:, None], 0.25, F.one_hot(q % 4, 4) * 0.97 + 0.0075)
+            loss = F.cross_entropy(out[:, :14], r, label_smoothing=0.03) + (F.cross_entropy(out[:, 14:], q, reduction="none") * real).sum() / real.sum()
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(net.parameters(), 5)
@@ -273,7 +281,7 @@ def main():
                 with torch.no_grad():
                     o = torch.cat([net(reader_batch(torch.from_numpy(VX[i : i + 256]).permute(0, 3, 1, 2), False)).cpu() for i in range(0, len(VX), 256)]).numpy()
                 pr, real = o[:, :14].argmax(1), VR < 13
-                note = f"rank {np.mean((pr == VR)[real]):.4f} suit {np.mean((o[:, 14:].argmax(1) == VQ)[real]):.4f} not-a-mark {np.mean((pr == 13)[~real]):.3f}"
+                note = f"rank {np.mean((pr == VR)[real]):.4f} suit {np.mean((o[:, 14:].argmax(1) == VQ)[real & (VQ < 4)]):.4f} not-a-mark {np.mean((pr == 13)[~real]):.3f}"
             net.train()
             torch.save(net.state_dict(), f"runs/{what}.pt")
             say(f"{step} {time.time() - start:.0f}s loss {np.mean(run[-10:]):.3f} {note}")

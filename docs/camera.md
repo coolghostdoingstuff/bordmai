@@ -65,7 +65,27 @@ ONNX Runtime asks for shared memory that may grow to 4 GB, and the browser reser
 - How to see it there: the keys come at once with "อ่านไพ่ไม่ได้", `/trial/` says "ระบบอ่านไม่ขึ้น", or the page reloads by itself.
 - Then: 64 MB (`MOST = 1024`, tried in Node: runs), and if that is not it, a build of the runtime without threads, which needs no shared memory (a new download, to be decided).
 
-## Numbers, 31 Dec 2026, made-up pictures only
+## Numbers, 31 Dec 2026 evening: the first real deck
+One photo of ten cards on a table at night (V.G. Gold-111, plastic). `training/real.py` cuts one to three neighbours out of it and turns, blurs, darkens or shrinks them (8 pictures each); `training/causes.mjs` says which step fails. "Held out" = A♥ 9♣ J♥ A♠ 5♠, never trained on as pictures. "Fanned" = the straightened real cards in a made-up hand, light and fingers as in training.
+
+| | Before | After |
+|---|---|---|
+| Marks found by the finder (3,120) | 100 % | 100 % (not trained again) |
+| Marks read right and surely: all / held out | 68.0 % / not split | 98.8 % / 98.0 % |
+| A spade read as a club | 29 % of all marks, about 70 % on 2♠ 6♠ A♠ | 1 mark |
+| Cut-out hands of 1, 2, 3 cards (144): fully right / sure but wrong | 91 / 26 | 144 / 0 |
+| Fanned, held out, 2 cards (60): fully right / sure but wrong | 53.3 % / 4 hands | 88.3 % / 0, the rest asks |
+| The same, 3 cards at once (60) | 35.0 % / 4 hands | 88.3 % / 0 |
+| The same, the third card (60) | 75.0 % / 5 hands | 100 % / 0 |
+| Fanned, all ten cards: 2 / 3 / third | 51.7 / 35.0 / 81.7 % | 95.0 / 95.0 / 98.3 %, 0 wrong |
+| Old made-up set, 200 hands (seed 77): 2 / 3 / third | 97 / 92 / 100 % | 96 / 93 / 100 %, 0 wrong |
+
+- **Why it failed:** our drawn spades stood on a short stub, the real ones on a long thin foot like our clubs. The reader had learned "long foot = club" and was sure of it. Not the size of the marks, the red stamp or the glare.
+- Changed: `v_deck` in `training/cards.py` draws the deck after the photo, spades and clubs get many foot shapes, and a mark whose suit is hidden is taught as "any suit". Reader trained on for 2,000 steps with 4,800 new and 4,800 old frames, 21 minutes. The nets are as large as before, so the speed is too.
+- **What this does not say:** one photo, one light, no real hand, no iPhone video. Its four spades showed the fault, so also the held-out ones are no blind test. 4, 7, 8, 10, Q, K and every diamond of this deck were never seen, only drawn by guess.
+- Still weak: a mark half under another card (a 3♥ with half its heart was still read as 3♦ in some pictures), a 5♠ with its top covered (94.6 %), washed-out hearts and small spades in very poor light: the app then asks.
+
+## Numbers, 31 Dec 2026, made-up pictures only (the nets of that morning)
 300 hands drawn by our own code with letter shapes the nets never saw (300 = 150 of two, 150 of three), nearly half of them in dark evening light, with fingers, blur, noise and shine. Only hands in which every card shows one whole corner mark. **They say little about real cards:** same drawing code as the training, no real deck, no real camera, no real hand. No iPhone has run it.
 
 | | Fully right | Sure but wrong | Unsure (asks) | Right card among the candidates |
@@ -84,5 +104,5 @@ ONNX Runtime asks for shared memory that may grow to 4 GB, and the browser reser
 
 ## Must be measured with the real deck
 1. On the owner's iPhone in Safari, `/trial/` over https: pictures per second (pass 5, stop under 3), time to a steady read, warmth of the phone after 10 minutes.
-2. The 12 photos of `docs/photos.md`, then training goes on with them (`training/README.md`).
+2. All 52 cards of the deck: the 12 photos of `docs/photos.md`, or a slow clip of cards held as in play, then training goes on with them (`training/README.md`).
 3. After that the trial of `docs/system.md` section 5: 100 hands of two, 50 of three, three lights, right or wrong, and 20 hands tapped by hand.

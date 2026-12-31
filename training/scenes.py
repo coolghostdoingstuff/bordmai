@@ -1,7 +1,8 @@
 """Made-up camera frames: 2 or 3 cards fanned in a hand, or lying open on a table.
 make(rng, kind, fonts) gives one 768 x 1024 RGB frame, its marks and its cards.
-python scenes.py <out folder> <count> <seed> [photos]   writes training frames (jpg) and one labels.json per run;
-with "photos" two thirds of the cards come from the owner's deck (deck.py)."""
+python scenes.py <out folder> <count> <seed> [photos|played]   writes training frames (jpg) and one labels.json per run;
+with "photos" two thirds of the cards come from the owner's deck (deck.py); with "played" a quarter are the real cards out of
+photos of a table (real.py, without the held-out ones) and most others are drawn like them (v_deck)."""
 import json
 import os
 import pickle
@@ -10,7 +11,7 @@ import sys
 import cv2
 import numpy as np
 
-from cards import RANKS, S, SUITS, TRAIN_FONTS, draw_card, glyph, new_deck
+from cards import LONG, RANKS, S, SUITS, TRAIN_FONTS, draw_card, glyph, new_deck, v_card, v_deck
 
 W, H = 768, 1024
 FOCAL = 900.0
@@ -175,12 +176,14 @@ def light(rng, im, ids, shot=None):
     return im
 
 
-def make(rng, kind, n, fonts, photos=None, series=0):
-    d = photos[rng.integers(len(photos))] if photos and rng.random() < 0.65 else new_deck(rng, fonts)
+def make(rng, kind, n, fonts, photos=None, series=0, share=0.65, style=new_deck):
+    d = photos[rng.integers(len(photos))] if photos and rng.random() < share else style(rng, fonts)
     im = background(rng, fonts, kind == "table")
     ids = np.zeros((H, W), np.uint8)
     picks = rng.choice(52, n, replace=False)
     cards = [(RANKS[p % 13], SUITS[p // 13]) for p in picks]
+    if len(d.get("cards", ())) and len(d["cards"]) < 52:  # a deck of which only some cards were photographed
+        cards = [(k[:-1], k[-1]) for k in rng.permutation(list(d["cards"]))[:n].tolist()]
     marks = []
     if n:
         plane, scale = view(rng, kind, n)
@@ -193,7 +196,7 @@ def make(rng, kind, n, fonts, photos=None, series=0):
             a, b = project(plane, np.array([[0, 60], [25, 190]]))
             finger(im, ids, a, b, 30 * scale, skin)
     for i, (rank, suit) in enumerate(cards):
-        tex, where = d["cards"][rank + suit] if "cards" in d else draw_card(d, rank, suit)
+        tex, where = d["cards"][rank + suit] if "cards" in d else v_card(d, rank, suit, rng) if "v" in d else draw_card(d, rank, suit)
         r, t = places[i]
         m = np.column_stack([r[:, 0], r[:, 1], t])
         h = plane @ np.vstack([m, [0, 0, 1]])
@@ -259,6 +262,14 @@ def make(rng, kind, n, fonts, photos=None, series=0):
     return im, labels, [r + s for r, s in cards]
 
 
+def played(rng, fonts):
+    """Mostly the deck that is played with, else any deck, half of those with spades and clubs on a long foot."""
+    if rng.random() < 0.65:
+        return v_deck(rng, fonts)
+    d = new_deck(rng, fonts)
+    return dict(d, variant=int(rng.integers(6, LONG))) if rng.random() < 0.5 else d
+
+
 KINDS = [("hand", 2), ("hand", 3), ("table", 2), ("table", 3), ("hand", 0), ("table", 0)]
 
 
@@ -270,12 +281,16 @@ def readable(labels, n):
 if __name__ == "__main__":
     out, count, seed = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     photos = pickle.load(open("data/deck-cards.pkl", "rb")) if "photos" in sys.argv else None
+    how = {}
+    if "played" in sys.argv:
+        from real import real_deck
+        photos, how = [real_deck()], dict(share=0.25, style=played)
     os.makedirs(out, exist_ok=True)
     rng = np.random.default_rng(seed)
     rows = []
     for i in range(count):
         kind, n = KINDS[rng.choice(6, p=[0.44, 0.52, 0, 0, 0.04, 0])]  # the app reads only the own hand
-        im, labels, cards = make(rng, kind, n, TRAIN_FONTS, photos)
+        im, labels, cards = make(rng, kind, n, TRAIN_FONTS, photos, **how)
         name = f"{seed}-{i}.jpg"
         cv2.imwrite(f"{out}/{name}", im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])
         rows.append(dict(file=name, kind=kind, n=n, cards=cards, marks=labels))

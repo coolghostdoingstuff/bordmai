@@ -1,6 +1,6 @@
 # State, 31 Dec 2026, branch `camera`
 
-Works: whole rounds in look A with the shorter flow (`docs/screens.md`), picked by hand by rank; tonight; house rules; from the Home Screen and without a connection. The camera reads my two cards and the third one, and the answer comes by itself (`src/cardCamera.ts`). **Tried with made-up pictures in Chromium; on the owner's iPhone the camera opens (31 Dec), but hung at the next round: changed since, not tried there again. No real card yet.** The first visit begins with "tap to open the camera"; after that the camera opens with the app.
+Works: whole rounds in look A with the shorter flow (`docs/screens.md`), picked by hand by rank; tonight; house rules; from the Home Screen and without a connection. The camera reads my two cards and the third one, and the answer comes by itself (`src/cardCamera.ts`). **Tried with made-up pictures in Chromium; on the owner's iPhone the camera opens (31 Dec), but hung at the next round: changed since, not tried there again. The real deck hardly read at first (spades taken for clubs); the reader was trained on after one photo of it, evening of 31 Dec: numbers in `docs/camera.md`, not yet tried in play.** The first visit begins with "tap to open the camera"; after that the camera opens with the app.
 
 The dealer's cards are not known and never entered (owner, 31 Dec). Saved data that is damaged or from an older version always opens; damaged rounds are left out.
 
