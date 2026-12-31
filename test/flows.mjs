@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
+import captions from '../src/captions.json' with { type: 'json' }
 
 const { chromium } = createRequire(`${resolve(process.env.PLAYWRIGHT ?? '.')}/`)('playwright')
 const root = resolve(import.meta.dirname, '..'), shots = process.env.SHOTS
@@ -74,7 +75,7 @@ for (const [width, height] of [[402, 740], [360, 640]]) {
 
   { // Back twice on a new hand keeps the last round.
     const a = await open(), back = '.bar button'
-    await a.key('9'); await a.key('7'); await a.hit('.trio .won'); await a.p.waitForTimeout(1900)
+    await a.key('9'); await a.key('7'); await a.hit('.trio .won'); await a.p.waitForTimeout(2500)
     await a.key('5'); await a.key('2')
     await a.hit(back)
     check('back once: the first card stays', [await a.slots(), await a.state()], [1, ['win1', '']])
@@ -135,7 +136,7 @@ for (const [width, height] of [[402, 740], [360, 640]]) {
   }
   { // Tonight with a best hand of three cards.
     const a = await open()
-    await a.key('2'); await a.key('A'); await a.hit('.live'); await a.key('4'); await a.hit('.trio .won'); await a.p.waitForTimeout(1500)
+    await a.key('2'); await a.key('A'); await a.hit('.live'); await a.key('4'); await a.hit('.trio .won'); await a.p.waitForTimeout(2100)
     await a.hit('.bar .night', 700)
     await a.shot('night')
     const [lines, space] = await a.p.evaluate((t) => {
@@ -146,18 +147,71 @@ for (const [width, height] of [[402, 740], [360, 640]]) {
     check('best hand of three: one line, clear of the cards', [lines, space >= 6], [1, true])
     await a.context.close()
   }
+  { // The teasing line: the same after a reload, a step back and a sleep of the camera; never over the answer or a button.
+    const text = (a) => a.p.evaluate((t) => document.querySelector(`${t}.joke`)?.textContent ?? null, TOP)
+    /** With every text of its kind: inside the card, one line, no button, chance or points under it; in the page after the answer. */
+    const lies = (a) => a.p.evaluate(([t, kinds]) => {
+      const span = document.querySelector(`${t}.joke span`), face = document.querySelector(`${t}.face`).getBoundingClientRect(), own = span.textContent
+      const wrong = [], { rotate, lineHeight, fontSize } = getComputedStyle(span), turn = (parseFloat(rotate) * Math.PI) / 180
+      for (const words of kinds.find((l) => l.includes(own))) {
+        span.textContent = words
+        const r = span.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, w = span.offsetWidth / 2, h = span.offsetHeight / 2
+        if (r.left < face.left || r.right > face.right || span.offsetHeight > 1.6 * parseFloat(lineHeight) || parseFloat(fontSize) < 22) wrong.push(words)
+        for (const e of document.querySelectorAll(`${t}:is(.btn, .odds b, .ten strong, .idx b)`)) {
+          const q = e.getBoundingClientRect()
+          // Points of the strip's edge, turned as it is, less 3 px for round corners.
+          for (let i = -1; i <= 1; i += 0.1) for (const v of [3 - h, h - 3]) {
+            const px = x + i * w * Math.cos(turn) - v * Math.sin(turn), py = y + i * w * Math.sin(turn) + v * Math.cos(turn)
+            const top = e.matches('b, strong') ? q.top + q.height * 0.2 : q.top, end = e.matches('b, strong') ? q.bottom - q.height * 0.2 : q.bottom
+            if (px > q.left && px < q.right && py > top && py < end) { wrong.push(`${words} over ${e.className || e.tagName}`); break }
+          }
+        }
+      }
+      span.textContent = own
+      const word = document.querySelector(`${t}:is(.word, .pokw, .ten strong)`)
+      if (!(word.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)) wrong.push('read before the answer')
+      return [...new Set(wrong)]
+    }, [TOP, Object.values(captions)])
+    const a = await open(), said = []
+    const looks = async (name) => { said.push(await text(a)); check(`${name}: caption in its place`, [!!said.at(-1), await lies(a)], [true, []]) }
+    await a.key('8'); await a.key('2'); await looks('draw')
+    await a.p.reload(); await a.p.waitForSelector('.joke span')
+    check('draw: the same caption after a reload', await text(a), said[0])
+    await a.hit('.live'); await a.key('5'); await looks('card 3')
+    await a.hit('.bar button')
+    if (await a.picking()) await a.hit('.bar button')
+    check('one step back: the caption of before', await text(a), said[0])
+    await a.hit('.live'); await a.key('5')
+    check('card 3 again: the caption of before', await text(a), said[1])
+    await a.hit('.trio .lost', 400); await looks('lost')
+    await a.p.waitForTimeout(2100)
+    await a.key('9'); await a.key('8'); await looks('stay')
+    await a.hit('.trio .won', 400); await looks('won'); await a.p.waitForTimeout(2100)
+    await a.key('10'); await a.key('7'); await looks('stay again')
+    check('two rounds: another caption', said.at(-1) === said.at(-3), false)
+    await a.hit('.trio .tie', 400); await looks('tie'); await a.p.waitForTimeout(2100)
+    await a.key('K'); await a.key('9'); await looks('pok')
+    await a.context.close()
+    const b = await open(CAMERA, { reducedMotion: 'reduce' })
+    await b.p.waitForTimeout(600)
+    await fake(b, "fake.see('8S', '2H')"); await b.p.waitForSelector('.joke span')
+    const moving = await b.p.evaluate(() => document.querySelector('.joke span').getAnimations().length), before = await text(b)
+    await fake(b, 'fake.stop()'); await b.p.waitForTimeout(200); await b.hit('.live'); await b.p.waitForTimeout(400)
+    check('reduced motion: still; the camera slept: the same caption', [moving, await text(b)], [0, before])
+    await b.context.close()
+  }
 
   // With the pretend camera.
   { // Two tapped as one suit, the third read.
     const a = await open(CAMERA)
     await a.p.waitForTimeout(600)
-    await a.hit('.solid'); await a.key('7'); await a.hit('.same'); await a.key('8', 700)
-    await fake(a, "fake.see('7H', '8H', '9H')")
+    await a.hit('.solid'); await a.key('3'); await a.hit('.same'); await a.key('K', 700)
+    await fake(a, "fake.see('3H', 'KH', '9H')")
     await a.p.waitForTimeout(1200)
     await a.shot('suit')
     const asked = await a.p.evaluate((t) => document.querySelectorAll(`${t}.yesno button`).length, TOP)
     if (asked) await a.hit('.yesno button')
-    check('7 8 of one suit and a 9 read: asked, yes = one suit', [asked, (await a.state())[1]], [2, '7H 8H 9H'])
+    check('3 K of one suit and a 9 read: asked, yes = one suit', [asked, (await a.state())[1]], [2, '3H KH 9H'])
     await a.context.close()
   }
   { // The question for permission only while it is asked.

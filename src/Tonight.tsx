@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { stats, type Action, type State, type Tally } from './night.ts'
 import { Card, deng, Fan, Page, Word } from './parts.tsx'
-import { signed, specialName } from './words.ts'
+import { handName, signed } from './words.ts'
 
 type Props = { state: State; send: (a: Action) => void; close: () => void; openRules: () => void }
 const TILE = { win: 'won', tie: 'tie', lose: 'lost' }
@@ -27,7 +27,7 @@ export function Tonight({ state, send, close, openRules }: Props) {
       </div>
       <dl className="vs"><Way label="ทำตามแอป" t={t.followed} /><Way label="ขัดใจแอป" t={t.overrode} /></dl>
       <div className="best">
-        <p>มือดีสุด<b>{best.hand.kind === 'pok' ? `ป๊อก ${best.hand.points}` : specialName(best.hand) ?? `${best.hand.points} แต้ม`}</b>{best.hand.deng > 1 && <small>{deng(best.hand)}</small>}</p>
+        <p>มือดีสุด<b>{handName(best.hand)}</b>{best.hand.deng > 1 && <small>{deng(best.hand)}</small>}</p>
         <Fan cards={best.cards} />
       </div>
       <div className="texts">

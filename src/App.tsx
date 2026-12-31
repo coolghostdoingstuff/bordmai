@@ -1,6 +1,7 @@
 // What is on the screen, and what a tap or a card read by the camera does. The rounds themselves live in night.ts.
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { adviceFor, oddsFor } from './advice.ts'
+import { answerJoke, resultJoke, teller } from './captions.ts'
 import { askSuit, shareSuit, type Card, type Held } from './cards.ts'
 import { act, load, save, stats, stepOf, type Action } from './night.ts'
 import { Pick } from './Pick.tsx'
@@ -23,7 +24,8 @@ import { NO_CAMERA, signed } from './words.ts'
 type Page = { at: 'play' } | { at: 'keys'; fix?: number; had?: Held[] } | { at: 'suit'; cards: Held[] } | { at: 'night' } | { at: 'rules' }
 const PLAY: Page = { at: 'play' }
 /** The moment after a result. */
-const MOMENT = 1200
+const MOMENT = 1800
+const tell = teller(() => localStorage)
 
 export function App({ reader }: { reader: Reader | null }) {
   const [state, setState] = useState(() => load(() => localStorage, new Date()))
@@ -108,7 +110,7 @@ export function App({ reader }: { reader: Reader | null }) {
   const screen = (): { id: string; node: ReactNode } => {
     if (page.at === 'night') return { id: 'night', node: <Tonight state={state} send={send} close={() => go(PLAY)} openRules={() => go({ at: 'rules' })} /> }
     if (page.at === 'rules') return { id: 'rules', node: <Rules state={state} send={send} close={() => go({ at: 'night' })} /> }
-    if (result) return { id: 'result', node: <Result bar={bar} round={last} rules={rules} reader={camera} onNext={() => setMoment(false)} {...onLost} /> }
+    if (result) return { id: 'result', node: <Result bar={bar} joke={tell(resultJoke(last, rounds.length))} round={last} rules={rules} reader={camera} onNext={() => setMoment(false)} {...onLost} /> }
 
     const deal = last && <Deal round={last} rules={rules} {...onLost} />
     if (page.at === 'keys' || (step === 'read' && !camera)) {
@@ -140,7 +142,8 @@ export function App({ reader }: { reader: Reader | null }) {
         last={last && <><p className="tag"><LastRound round={last} /></p>{deal}</>} /> }
 
     const hand = evaluate(cards, rules)
-    const mine = { bar, cards, hand, onFix: (fix: number) => go({ at: 'keys', fix }) }
+    const joke = answerJoke(state, step)
+    const mine = { bar, joke: joke && tell(joke), cards, hand, onFix: (fix: number) => go({ at: 'keys', fix }) }
     const onTell = (outcome: 'win' | 'tie' | 'lose') => send({ do: 'told', outcome })
     if (step === 'third') return { id: 'third', node: <Third {...mine} odds={oddsFor(cards, rules)} onTell={onTell} /> }
     if (step === 'pok') return { id: 'pok', node: <Pok {...mine} odds={oddsFor(cards, rules)} onTell={onTell} /> }

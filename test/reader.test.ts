@@ -58,10 +58,10 @@ test('the new cards are those the app does not know, tapped ones too', () => {
   assert.deepEqual(newOnes(cards('7H 7C 3D'), cards<Held>('7? 3?')), ['7C'])
 })
 
-test('two tapped as one suit and a third one read: asked once, and yes makes a straight flush', () => {
+test('two tapped as one suit and a third one read: asked once, and yes makes three of one suit', () => {
   const hand = cards<Held>('7* 8* 9H')
   assert.ok(askSuit(hand))
-  assert.deepEqual([evaluate(hand, DEFAULT_RULES).kind, evaluate(shareSuit(hand), DEFAULT_RULES).kind], ['straight', 'straightFlush'])
+  assert.deepEqual([evaluate(hand, DEFAULT_RULES).deng, evaluate(shareSuit(hand), DEFAULT_RULES).deng], [1, 3])
   // Nothing to ask: all told, all read, not one suit, or the rank is there twice.
   for (const s of ['7* 8* 9*', '7H 8H 9H', '7? 8? 9H', '7* 8* 8H']) assert.ok(!askSuit(cards<Held>(s)), s)
 })

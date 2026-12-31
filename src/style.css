@@ -93,8 +93,7 @@ b,h1{font-weight:700} svg{display:block} .pip{width:1em;height:1em}
 .odds{font-size:25px;font-weight:700;text-align:center;line-height:1;flex:none;white-space:nowrap} .odds b{font-size:52px;letter-spacing:-.02em;margin-left:8px;vertical-align:-5px}
 .next{font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex:none;white-space:nowrap}
 
-/* names instead of points: three cards in the middle, the name under them */
-.named .hand{justify-content:center;padding-right:0} .named .fan{margin:0} .named .why{color:var(--ink);font-size:30px;margin-top:12px} .idx .x{margin-top:5px;color:var(--yel)} .onp .idx .x{color:#B81A2C}
+.idx .x{margin-top:5px;color:var(--yel)} .onp .idx .x{color:#B81A2C}
 .rest{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;--cw:112px} .rest .other{padding:0 26px;font-size:25px}
 
 /* buttons are little cards: paper or ink, a fine line inside, a printed foot */
@@ -162,6 +161,15 @@ b,h1{font-weight:700} svg{display:block} .pip{width:1em;height:1em}
 .asks{text-align:center;font-size:20px;font-weight:700;margin:0 0 10px} .res.lose .deal{margin-bottom:14px}
 .rain{position:absolute;inset:0;overflow:hidden} .rain i{position:absolute;inset:auto;color:var(--k)} .rain .pip{width:100%;height:auto}
 
+/* ---- the teasing line: a strip of paper laid over the band, so that nothing has to move for it */
+.joke{position:absolute;left:0;right:0;top:calc(100% - var(--low) + var(--cut)*.5 + 3px);height:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--ink);--tilt:-7.407deg}
+.joke span{position:relative;rotate:var(--tilt);background:var(--paper);border:2.5px solid var(--ink);border-radius:8px;padding:1px 13px 2px;font-size:26px;font-weight:700;line-height:1.28;white-space:nowrap;box-shadow:0 5px 9px -2px #140614a6}
+.joke span::before{content:"";position:absolute;left:-9px;top:50%;width:13px;height:13px;margin-top:-6px;rotate:45deg;background:inherit;border:solid var(--ink);border-width:0 0 2.5px 2.5px} /* it is said by someone */
+.res .joke span{font-size:28px}
+.ten .joke{top:76%;--tilt:-4deg} .ten .joke span{font-size:28px}
+/* on a pok the king or the queen says it: across the robe, above the band and clear of the number */
+.pok .joke{top:calc(100% - var(--low) + var(--cut)*.5 - 90px);justify-content:flex-start;padding-left:16px} .pok .joke span::before{left:66%;top:-9px;margin:0;border-width:2.5px 0 0 2.5px}
+
 /* ---- by hand */
 .pick{--low:calc(100cqh - var(--ft) - 192px)} .pick .up{bottom:auto} .pick .headr{display:flex;justify-content:space-between;align-items:center;--cw:84px;padding:8px 4px 0}
 .pick h1{font-size:32px;line-height:1.3} .pick h1 small{display:block;font-size:19px;font-weight:700;color:var(--soft);white-space:nowrap} .pick .slots{--cw:80px} .pick .now{box-shadow:0 0 0 3px var(--paper),0 0 0 7px var(--blue)}
@@ -208,6 +216,7 @@ button.next{padding:10px 8px;margin:-2px auto -10px;text-decoration:underline;te
 @container phone (max-height:800px){
   .face{--cw:88px} .draw{--low:204px} .stay{--low:262px} .stay .hand{--cw:92px} .pok{--low:404px;--cw:74px} .res{--low:178px} .cam{--low:186px} .ask{--low:290px} .off .hand{--cw:96px}
   .word{margin:10px 0} .stay .word{margin:12px 0 8px} .pok .dn{gap:9px}
+  .ten .joke{top:78.5%;--tilt:-3deg} .ten .joke span{font-size:24px} .pok .joke{top:calc(100% - var(--low) + var(--cut)*.5 - 73px)} .pok .joke span{font-size:23px}
   .night{--low:calc(100cqh - var(--ft) - 188px)} .night .sum .word{height:92px} .night .dn{top:calc(100% - var(--low) + var(--cut) + 8px)} .tiles .btn{height:58px} .best{--cw:68px} .vs div{padding:7px 6px 8px} .vs div+div{padding-left:18px} .vs dd{font-size:40px} .text{height:42px}
 }
 @container phone (max-height:689px){
@@ -219,6 +228,7 @@ button.next{padding:10px 8px;margin:-2px auto -10px;text-decoration:underline;te
   .third .hand{padding-top:2px} .ten{margin:12px 0 10px} .ten>.pip{width:36px;height:36px;margin:-18px} .ten p{font-size:22px;margin-top:8px}
   .band{transform:skewY(-7.407deg) scaleY(.82)} .pokw{height:126px;top:calc(100% - var(--low) + var(--cut)*.5 - 66px)} .deng b{font-size:30px} .deng span{font-size:18px}
   .deal .btn{height:50px;font-size:22px} .deal .wide{font-size:18px} .asks{font-size:18px;margin-bottom:7px} .res.lose .deal{margin-bottom:8px} .res .dn{bottom:calc(var(--fb) + 13px)} .res .dn .tag{font-size:20px}
+  .joke span,.res .joke span{font-size:23px} .ten .joke{--tilt:-2deg} .ten .joke span,.pok .joke span{font-size:22px} .pok .joke{top:calc(100% - var(--low) + var(--cut)*.5 - 67px);padding-left:7px}
   .cam h1,.pick h1{font-size:27px} .solid{height:52px} .ask .solid{height:46px}
   .pick{--low:calc(100cqh - var(--ft) - 150px)} .pick .slots{--cw:62px} .pick .headr{padding-top:3px} .pick .dn{top:calc(100% - var(--low) + var(--cut) + 20px)} .keys,.keys+.solid{--gap:8px} .key{font-size:32px} .key.court{font-size:25px;padding:6px 0 0 9px} .key .figure{width:50px;bottom:4px} .key.same{font-size:20px}
   .night .dn{bottom:0;left:0;right:0;padding:calc(var(--cut) + 16px) var(--in) 14px;top:calc(100% - var(--low) + 12px);display:block;overflow-y:auto;clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%)} .night .bot::after{display:none} .tiles .btn{height:62px} .vs{margin:14px 0} .best{--cw:84px} .text{display:block;margin:12px auto 0;height:44px} .none{margin-top:40px}
@@ -226,6 +236,7 @@ button.next{padding:10px 8px;margin:-2px auto -10px;text-decoration:underline;te
 }
 /* an old small iPhone in Safari, with its bars */
 @container phone (max-height:600px){
+  .joke{margin-top:-4px} .joke span,.res .joke span{font-size:22px;line-height:1.2}
   .face{--cw:60px} .stay .hand{--cw:62px} .off .hand{--cw:64px} .idx b{font-size:64px} .idx span{font-size:17px;margin-top:4px} .word{margin:5px 0 4px} .stay .word{margin:5px 0 4px}
   .why{font-size:20px;margin-top:1px} .odds b{font-size:34px} .bar{height:42px}
   .other{height:46px;font-size:23px} .other b{font-size:26px} .trio .btn{height:64px} .draw{--low:166px} .stay{--low:192px} .pok{--low:300px} .off{--low:200px} .pair .btn{height:64px} .ten p{font-size:19px;margin-top:4px}
@@ -245,13 +256,14 @@ button.next{padding:10px 8px;margin:-2px auto -10px;text-decoration:underline;te
 .m-answer .sash,.m-answer .band{animation:sash-in 320ms var(--close) both}
 .m-answer .bar,.m-answer .hand,.m-answer .odds,.m-answer .next,.m-answer .why,.m-answer .dn{animation:fade 140ms 200ms both}
 .m-answer .word,.m-answer .pokw{animation:stamp 220ms 150ms var(--ease) both}
+.m-answer .joke span,.m-third .joke span{animation:pop 170ms 220ms var(--ease) both}
 .m-answer .fig{animation:rise 300ms 80ms var(--ease) both}
 .m-answer .dn .hand,.m-answer .dn .odds{animation:none}
 /* 2 Card 3 is there: the halves open along the cut, the third card lands, the pips count up */
-.old.m-open{z-index:2} .old.m-open>.ph{background:none!important} .old.m-open .top{animation:from-left 260ms cubic-bezier(.6,0,.8,.3) reverse both} .old.m-open .bot{animation:from-right 260ms cubic-bezier(.6,0,.8,.3) reverse both} .old.m-open .sash,.old.m-open .up,.old.m-open .dn{animation:fade 110ms reverse both}
+.old.m-open{z-index:2} .old.m-open>.ph{background:none!important} .old.m-open .top{animation:from-left 260ms cubic-bezier(.6,0,.8,.3) reverse both} .old.m-open .bot{animation:from-right 260ms cubic-bezier(.6,0,.8,.3) reverse both} .old.m-open .sash,.old.m-open .joke,.old.m-open .up,.old.m-open .dn{animation:fade 110ms reverse both}
 .m-third .hand .card:last-child{animation:land 260ms 100ms var(--ease) both} .m-third .ten>.pip{animation:pop 150ms calc(70ms + var(--n)*18ms) var(--ease) both} .m-third .ten div{animation:stamp 220ms 120ms var(--ease) both}
 /* 3 A result is tapped: the whole card turns over */
-.old.m-turn{animation:turn-off 150ms cubic-bezier(.5,0,.9,.6) both} .m-turn-in{animation:turn-on 210ms 150ms var(--ease) both} .m-turn-in .score{animation:stamp 180ms 200ms var(--ease) both} .m-turn-in .rain i{animation:drop 200ms calc(140ms + var(--n)*6ms) var(--ease) both}
+.old.m-turn{animation:turn-off 150ms cubic-bezier(.5,0,.9,.6) both} .m-turn-in{animation:turn-on 210ms 150ms var(--ease) both} .m-turn-in .score{animation:stamp 180ms 200ms var(--ease) both} .m-turn-in .joke span{animation:pop 170ms 220ms var(--ease) both} .m-turn-in .rain i{animation:drop 200ms calc(140ms + var(--n)*6ms) var(--ease) both}
 /* 4 The next round: the card is dealt away, the camera was already running under it */
 .old.m-deal{z-index:2;animation:deal 340ms cubic-bezier(.45,0,.7,.4) both;box-shadow:0 0 40px #000a}
 .m-under .tag{animation:pop 200ms 180ms var(--ease) both}

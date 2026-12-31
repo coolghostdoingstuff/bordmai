@@ -30,7 +30,7 @@ function dealtOut(mine: Card[], open: Card[], rules: Rules, draw: boolean) {
 const few = DECK.filter((_, i) => i % 4 !== 1)
 for (const hand of ['KS 4D', '3S 3D', '5C 2C', '9H KH', '7H 8C 3D'])
   for (const draw of hand === 'KS 4D' || hand === '3S 3D' || hand === '5C 2C' ? [false, true] : [false])
-    for (const rules of [R, { ...R, threeCards: 'low', dealerDrawsTo: 5, equal: 'tie', dealerPok: 'playersDraw' } as Rules])
+    for (const rules of [R, { ...R, dealerDrawsTo: 5, equal: 'tie', dealerPok: 'playersDraw' } as Rules])
       test(`odds of ${hand}, ${draw ? 'draw' : 'stay'}, dealer draws to ${rules.dealerDrawsTo}, equal every deal counted out`, () => {
         const mine = cards(hand), open = few.filter((c) => !mine.includes(c))
         const fast = odds({ cards: mine, open }, rules, draw), slow = dealtOut(mine, open, rules, draw)
@@ -102,15 +102,15 @@ test('a hand half read and half tapped: the read card keeps its suit, the other 
 })
 
 const worth = (s: string) => { const { kind, points, deng } = evaluate(cards<Held>(s), R); return [kind, points, deng] }
-test('points, pairs, straights and one suit are right without suits', () => {
+test('points, one number and one suit are right without suits', () => {
   assert.deepEqual(worth('7? 8?'), ['points', 5, 1])
   assert.deepEqual(worth('7? 7?'), ['points', 4, 2])
   assert.deepEqual(worth('9* K*'), ['pok', 9, 2])
-  assert.deepEqual(worth('7? 7? 7?'), ['trips', 1, 5])
-  assert.deepEqual(worth('5? 6? 7?'), ['straight', 8, 3])
-  assert.deepEqual(worth('5* 6* 7*'), ['straightFlush', 8, 5])
+  assert.deepEqual(worth('7? 7? 7?'), ['points', 1, 3])
+  assert.deepEqual(worth('5? 6? 7?'), ['points', 8, 1])
+  assert.deepEqual(worth('5* 6* 7*'), ['points', 8, 3])
   assert.deepEqual(worth('2* 6* K*'), ['points', 8, 3])
-  assert.deepEqual(worth('J? Q? J?'), ['faces', 0, 3])
+  assert.deepEqual(worth('J? Q? J?'), ['points', 0, 1])
 })
 
 test('"same suit" before the last rank counts for the whole hand, and takes the suit the camera read', () => {

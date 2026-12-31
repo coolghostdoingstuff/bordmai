@@ -24,6 +24,7 @@ Vite, React, TypeScript; a static site. `npm run dev` (127.0.0.1), `npm run chec
 | `src/rules.ts` | hands, multiples, result by the house rules |
 | `src/advice.ts` | exact chance to win, draw or stay |
 | `src/night.ts` | the round's steps, tonight's rounds, statistics, undo, saving |
+| `src/captions.ts`, `captions.json` | the teasing line on answers and results: which kind fits, which text; the texts |
 | `src/cards.ts` | the deck, and cards tapped by rank without a suit |
 | `src/reader.ts`, `useReader.ts` | the place for the camera: what a reader has to do, and the gate against reading an old hand again |
 | `src/cardCamera.ts`, `public/card-reader/` | the real camera behind that interface; how it reads: `docs/camera.md` |

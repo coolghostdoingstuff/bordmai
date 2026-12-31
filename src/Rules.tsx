@@ -5,10 +5,10 @@ import { Page } from './parts.tsx'
 type Props = { state: State; send: (a: Action) => void; close: () => void }
 
 const NOTES = [
-  'A นับ 1 · 10 J Q K นับ 0 · จั่วได้ใบเดียว',
-  'ป๊อก 9 ชนะป๊อก 8 · ป๊อกชนะทุกมือที่ไม่ป๊อก',
-  'ตอง ชนะ สเตรทฟลัช ชนะ เรียง ชนะ สามเหลือง ชนะ แต้ม',
-  'ตองเจอกัน ใบใหญ่กว่าชนะ A เล็กสุด K ใหญ่สุด',
+  'A นับ 1 · 10 J Q K นับ 0 · เกินสิบตัดสิบออก · จั่วได้ใบเดียว',
+  'สองใบแรกได้ 8 หรือ 9 เป็นป๊อก เปิดไพ่ได้เลย · ป๊อก 9 ชนะป๊อก 8',
+  'เลขเหมือนกันทุกใบ หรือดอกเดียวกันทุกใบ กี่ใบ ก็กี่เด้ง มากสุด 3 เด้ง',
+  'ไม่มีตอง ไม่มีการรวม แจ็ค แหม่ม คิง',
 ]
 
 export function Rules({ state, send, close }: Props) {
@@ -18,11 +18,6 @@ export function Rules({ state, send, close }: Props) {
     <Page name="rules" top="ink" bot="paper" scroll up={<><header className="bar"><button type="button" onClick={close}>‹ กลับ</button></header><h1>กติกาบ้านเรา</h1></>}>
       <Rule title="บังคับจั่ว" value={r.mustDrawBelow} onPick={(mustDrawBelow) => set({ mustDrawBelow })}
         choices={[[4, 'ต่ำกว่า 4'], [5, 'ต่ำกว่า 5'], [0, 'ไม่บังคับ']]} />
-      <Rule title="สองใบ ดอกเดียวกันหรือคู่" value={r.twoCardDeng} onPick={(twoCardDeng) => set({ twoCardDeng })}
-        choices={[[true, '2 เด้ง'], [false, 'ไม่มีเด้ง']]} />
-      <Rule title="สามใบ" value={r.threeCards} onPick={(threeCards) => set({ threeCards })}
-        note={r.threeCards === 'home' ? 'ตอง สเตรทฟลัช 5 เด้ง · เรียง สามเหลือง ดอกเดียวกัน 3 เด้ง' : 'ตอง สเตรทฟลัช 3 เด้ง · เรียง ดอกเดียวกัน 2 เด้ง · สามเหลืองไม่นับ'}
-        choices={[['home', 'เด้งสูง'], ['low', 'เด้งต่ำ']]} />
       <Rule title="แต้มเท่ากัน" value={r.equal} onPick={(equal) => set({ equal })}
         choices={[['deng', 'เด้งมากกว่าชนะ'], ['tie', 'เสมอ']]} />
       <Rule title="หมอบ" value={r.fold} onPick={(fold) => set({ fold })}

@@ -4,13 +4,15 @@ import type { Advice, Odds } from './advice.ts'
 import { SUIT } from './art.ts'
 import { guesses, type Card as RealCard, type Held, type Suit } from './cards.ts'
 import { canFold, dealerDengs, type Round } from './night.ts'
-import { Bar, Card, deng, Fan, Figure, Icon, Page, Picture, Pip, Points, whyDeng, Word } from './parts.tsx'
+import { Bar, Card, deng, Fan, Figure, Icon, Joke, Page, Picture, Pip, Points, whyDeng, Word } from './parts.tsx'
 import type { Reader, ReaderState } from './reader.ts'
 import type { Hand, Outcome, Rules } from './rules.ts'
-import { handName, percent, signed, specialName } from './words.ts'
+import { handName, percent, signed } from './words.ts'
 
 /** The top row, the same on all of them. */
 type Top = { bar: ReactNode }
+/** The teasing line; it stands where nothing else does. */
+type Teased = { joke: string | null }
 type Tell = { onTell: (o: Outcome) => void }
 
 const Trio = ({ onTell }: Tell) => (
@@ -26,7 +28,7 @@ const Chance = ({ odds }: { odds: Odds }) => <p className="odds">โอกาส
 export type OnLost = { onDeng: (n: number) => void; onFolded: () => void }
 /** The dealer's multiple, or folded, for a round just lost. Nothing to choose = nothing there. */
 export function Deal({ round, rules, onDeng, onFolded }: { round: Round; rules: Rules } & OnLost) {
-  const dengs = dealerDengs(round, rules), fold = canFold(round.cards, rules)
+  const dengs = dealerDengs(round), fold = canFold(round.cards, rules)
   if (round.outcome !== 'lose' || dengs.length + Number(fold) < 2) return null
   return (
     <div className="deal">
@@ -119,7 +121,7 @@ export const SameSuit = ({ bar, reader, cards, onSame }: SameSuitProps) => (
 
 // ---- The answers
 
-type HandProps = Top & { cards: Held[]; hand: Hand; onFix: (i: number) => void }
+type HandProps = Top & Teased & { cards: Held[]; hand: Hand; onFix: (i: number) => void }
 /** The camera for the third card; null = the third card is picked by hand. */
 export type ThirdBy = { reader: Reader; seen: ReaderState; onWake: () => void } | null
 
@@ -137,8 +139,8 @@ function Quit({ cards, rules, onQuit }: QuitProps) {
 }
 
 type DrawProps = HandProps & QuitProps & { advice: Advice; showOdds: boolean; by: ThirdBy; onPick: () => void; onStay: () => void }
-export const Draw = ({ bar, cards, hand, rules, advice, showOdds, by, onFix, onPick, onStay, onQuit }: DrawProps) => (
-  <Page name={`draw ${advice.byRule ? 'must' : ''}`} top="red" bot="ink" up={
+export const Draw = ({ bar, joke, cards, hand, rules, advice, showOdds, by, onFix, onPick, onStay, onQuit }: DrawProps) => (
+  <Page name="draw" joke={joke} top="red" bot="ink" up={
     <>
       {bar}
       <div className="hand"><Points hand={hand} /><Fan cards={cards} onFix={onFix} /><Live by={by} onPick={onPick} /></div>
@@ -159,8 +161,8 @@ export const Draw = ({ bar, cards, hand, rules, advice, showOdds, by, onFix, onP
 )
 
 type StayProps = HandProps & Tell & { advice: Advice; showOdds: boolean; onDraw: () => void }
-export const Stay = ({ bar, cards, hand, advice, showOdds, onFix, onDraw, onTell }: StayProps) => (
-  <Page name="stay" top="ink" bot="paper" up={
+export const Stay = ({ bar, joke, cards, hand, advice, showOdds, onFix, onDraw, onTell }: StayProps) => (
+  <Page name="stay" joke={joke} top="ink" bot="paper" up={
     <>{bar}<div className="hand"><Points hand={hand} /><Fan cards={cards} onFix={onFix} /></div><Word text="อยู่" /><Chance odds={advice.stay} /></>
   }>
     <button type="button" className="btn other" onClick={onDraw}>ขอจั่ว{showOdds && <b>{percent(advice.draw.win)}</b>}</button>
@@ -186,19 +188,19 @@ export const Choose = ({ bar, cards, hand, rules, by, onFix, onPick, onDraw, onS
 const TEN = [[6.5, 7], [93.5, 7], [50, 7], [6.5, 29], [93.5, 29], [6.5, 71], [93.5, 71], [50, 93], [6.5, 93], [93.5, 93]]
 const pips = (p: number) => (p > 1 - 1e-9 ? 10 : Math.min(9, Math.round(p * 10)))
 
-export function Third({ bar, cards, hand, odds, onFix, onTell }: HandProps & Tell & { odds: Odds }) {
-  const name = specialName(hand), n = pips(odds.win)
+export function Third({ bar, joke, cards, hand, odds, onFix, onTell }: HandProps & Tell & { odds: Odds }) {
+  const n = pips(odds.win)
   return (
-    <Page name={`third ${name ? 'named' : ''}`} top="paper" up={
+    <Page name="third" top="paper" up={
       <>
         {bar}
-        <div className="hand">{!name && <Points hand={hand} />}<Fan cards={cards} onFix={onFix} /></div>
-        {name && <p className="why">{handName(hand)}</p>}
+        <div className="hand"><Points hand={hand} /><Fan cards={cards} onFix={onFix} /></div>
         <div className="ten">
           {TEN.map(([x, y], i) => (
             <svg key={i} className={`pip ${i < n ? '' : 'no'}`} style={{ '--n': i, left: `${x}%`, top: `${y}%`, transform: y! > 50 ? 'rotate(180deg)' : undefined } as React.CSSProperties} viewBox="0 0 100 100" aria-hidden="true"><path d={SUIT.H} fill="currentColor" /></svg>
           ))}
           <div><strong>{percent(odds.win).slice(0, -1)}<small>%</small></strong><p>โอกาสชนะเจ้า</p></div>
+          {joke && <Joke text={joke} />}
         </div>
         <Trio onTell={onTell} />
       </>
@@ -213,8 +215,8 @@ const PokWord = ({ points }: { points: number }) => (
   </svg></div>
 )
 
-export const Pok = ({ bar, cards, hand, odds, onFix, onTell }: HandProps & Tell & { odds: Odds }) => (
-  <Page name="pok" top="yel" rays bot="paper" back={<Figure rank={hand.points === 9 ? 'K' : 'Q'} />} band={<><div className="band" /><PokWord points={hand.points} /></>} up={bar}>
+export const Pok = ({ bar, joke, cards, hand, odds, onFix, onTell }: HandProps & Tell & { odds: Odds }) => (
+  <Page name="pok" joke={joke} top="yel" rays bot="paper" back={<Figure rank={hand.points === 9 ? 'K' : 'Q'} />} band={<><div className="band" /><PokWord points={hand.points} /></>} up={bar}>
     <div className="hand"><Fan cards={cards} onFix={onFix} /><div className="deng">{hand.deng > 1 ? <><b>{deng(hand)}</b><span>{whyDeng(cards)}</span></> : <b>{hand.points} แต้ม</b>}</div></div>
     <Chance odds={odds} />
     <Trio onTell={onTell} />
@@ -232,12 +234,11 @@ const Rain = () => (
   </div>
 )
 
-type ResultProps = Top & { round: Round; rules: Rules; reader: Reader | null; onNext: () => void } & OnLost
-export function Result({ bar, round, rules, reader, onNext, onDeng, onFolded }: ResultProps) {
+type ResultProps = Top & Teased & { round: Round; rules: Rules; reader: Reader | null; onNext: () => void } & OnLost
+export function Result({ bar, joke, round, rules, reader, onNext, onDeng, onFolded }: ResultProps) {
   const { outcome, hand, cards, score } = round, ink = outcome === 'tie' ? 'var(--ink)' : undefined
-  const name = hand.kind === 'pok' ? `ป๊อก ${hand.points}` : specialName(hand) ?? `${hand.points} แต้ม`
   return (
-    <Page name={`res ${outcome === 'tie' ? 'even' : outcome}`} top={outcome === 'win' ? 'blue' : outcome === 'tie' ? 'paper' : 'dim'} rays={outcome === 'win'} bot="ink"
+    <Page name={`res ${outcome === 'tie' ? 'even' : outcome}`} joke={joke} top={outcome === 'win' ? 'blue' : outcome === 'tie' ? 'paper' : 'dim'} rays={outcome === 'win'} bot="ink"
       back={outcome === 'win' && <Rain />} under={reader && <div className="see"><Picture reader={reader} /><Guide view="0 215 402 280" /></div>} onTap={onNext} up={
         <>
           {bar}
@@ -246,7 +247,7 @@ export function Result({ bar, round, rules, reader, onNext, onDeng, onFolded }: 
           {outcome === 'lose' ? (
             <><p className="asks">เจ้าได้กี่เด้ง ไม่กดก็ได้</p><Deal round={round} rules={rules} onDeng={onDeng} onFolded={onFolded} /></>
           ) : (
-            <div className="hand"><Fan cards={cards} /><div className="deng"><b>{name}</b>{hand.deng > 1 && <span>{deng(hand)}</span>}</div></div>
+            <div className="hand"><Fan cards={cards} /><div className="deng"><b>{handName(hand)}</b>{hand.deng > 1 && <span>{deng(hand)}</span>}</div></div>
           )}
         </>
       }>

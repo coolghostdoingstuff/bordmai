@@ -1,6 +1,6 @@
 # Screens: look A, the card with two heads
 
-Chosen by the owner on 31 Dec 2026 ("เอา A แต่ทำสวยกว่านี้อีกหน่อยนะ": A, a little more beautiful). Pictures of the built app: `docs/screens/sheet.jpg`. The values are the tokens on top of `src/style.css`; this file says what they mean.
+Chosen by the owner on 31 Dec 2026 ("เอา A แต่ทำสวยกว่านี้อีกหน่อยนะ": A, a little more beautiful). Pictures of the built app, from before the captions and the house rules of 09:47: `docs/screens/sheet.jpg`. The values are the tokens on top of `src/style.css`; this file says what they mean.
 
 One player, cards in one hand, phone in the other, 20 to 50 short rounds in warm evening light. Finished = I knew at a glance whether to draw, and the round is counted.
 
@@ -10,7 +10,7 @@ One player, cards in one hand, phone in the other, 20 to 50 short rounds in warm
    - Draw: showing card 3 counts as drawn. The window grows while a card is in it but not read.
    - Stay: won / tie / lost are already there.
 3. **After card 3** or **pok:** the chance, then won / tie / lost.
-4. **Result** = saved. The moment lasts 1.2 s; new cards or a tap end it sooner. Lost: 1 is set, 2, 3, 5 or "fold ½" stay there until the next cards.
+4. **Result** = saved. The moment lasts 1.8 s; new cards or a tap end it sooner. Lost: 1 is set, 2, 3 or "fold ½" stay there until the next cards.
 5. **Back** is top left in every playing state, one step for one tap, also into the last round.
 
 | Taps per round | Camera | By hand |
@@ -28,6 +28,7 @@ One player, cards in one hand, phone in the other, 20 to 50 short rounds in warm
 - The two halves meet at a woven band that rises 13 % of the width. Frame, print and light come from the back of a card.
 - **Ten pips** on the card 3 screen: one for each 10 % of the chance; all ten, and "100%", only when it is certain.
 - **The big words** are SVG text in a box measured for each word (`BOX` in `src/parts.tsx`), so that no Thai mark is cut. A new word needs its own box.
+- **The teasing line** is a strip of paper with a small point, as said by someone: over the band, tilted like it. 26 px (28 on a result and after card 3), 22 or more on small phones. The answer and the chance are read first; it never covers them or a button.
 - Text 18 px or more (17 in the top row and the quiet row on narrow phones), tap areas 42 px or more.
 
 ## Motion, all under 400 ms (`src/Stage.tsx`)

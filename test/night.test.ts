@@ -155,17 +155,15 @@ test('the dealer\'s multiple tapped after noon, for a round that has gone, chang
   assert.deepEqual([noon.rounds, stepOf(noon)], [[], 'read'])
 })
 
-const dengs = (s: State) => dealerDengs(s.rounds.at(-1)!, s.rules)
+const dengs = (s: State) => dealerDengs(s.rounds.at(-1)!)
 
 test('the multiples offered after a loss are those the dealer can have', () => {
   const pok = run(start(), hand('KS 7D'), QUIT)
   assert.deepEqual([pok.rounds[0]!.outcome, pok.rounds[0]!.score, pok.rounds[0]!.advice], ['lose', -1, null])
   assert.deepEqual(dengs(pok), [1, 2])
   assert.deepEqual(dengs(run(start(), hand('8S KD'), told('lose'))), [1, 2])
-  assert.deepEqual(dengs(run(start(), { do: 'rules', rules: { twoCardDeng: false } }, hand('KS 7D'), QUIT)), [1])
   const lost = run(start(), hand('KS 7D'), told('lose'))
-  assert.deepEqual(dengs(lost), [1, 2, 3, 5])
-  assert.deepEqual(dengs(run(lost, { do: 'rules', rules: { threeCards: 'low' } })), [1, 2, 3])
+  assert.deepEqual(dengs(lost), [1, 2, 3])
 })
 
 const saved = (text: string) => load(() => ({ getItem: () => text }), EVENING)
@@ -183,7 +181,7 @@ for (const text of ['{"night"', '', 'null', '5', '{}', '[]', '{"rounds":[null],"
 
 test('a damaged round goes, the sound ones and the rules stay, and its result is not shown', () => {
   const s = run(evening(), { do: 'rules', rules: { mustDrawBelow: 5 } })
-  const broken = { ...s.rounds.at(-1)!, hand: undefined }
+  const broken = { ...s.rounds.at(-1)!, score: null }
   const back = saved(JSON.stringify({ ...s, rules: { ...s.rules, dealerDrawsTo: 9, fold: 'x' }, rounds: [...s.rounds.slice(0, -1), broken] }))
   assert.deepEqual([back.rounds, back.rules, stepOf(back)], [s.rounds.slice(0, -1), s.rules, 'read'])
 })
@@ -197,6 +195,15 @@ test('rounds saved by the version with the dealer\'s cards open and count', () =
   // The hand of a round whose result was on the screen is over.
   const shown = saved(JSON.stringify({ ...s, rounds: old, showResult: true, play: { cards: ['KS', '5D'], move: null } }))
   assert.deepEqual([shown.rounds, stepOf(shown)], [s.rounds, 'read'])
+})
+
+test('rounds and rules saved when there were special hands open; the score stays as it was told, the hand counts by the rules of today', () => {
+  const s = run(start(), hand('9S JD'), told('tie'))
+  const old = { cards: cards('7H 7S 7D'), hand: { kind: 'trips', points: 1, deng: 5, strength: 575 }, outcome: 'win', score: 5, folded: false, move: 'draw', advice: 'draw' }
+  const back = saved(JSON.stringify({ ...s, rules: { ...s.rules, twoCardDeng: false, threeCards: 'low', mustDrawBelow: 5 }, rounds: [old, ...s.rounds] }))
+  assert.deepEqual(back.rounds.map((r) => [r.hand.kind, r.hand.deng, r.score]), [['points', 3, 5], ['pok', 1, 0]])
+  assert.deepEqual(back.rules, { ...s.rules, mustDrawBelow: 5 })
+  assert.deepEqual(stats(back.rounds).best!.cards, cards('9S JD'), 'the pok is the best hand, whatever was saved')
 })
 
 const blocked = () => { throw new Error('SecurityError') }

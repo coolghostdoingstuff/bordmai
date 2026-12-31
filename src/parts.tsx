@@ -4,7 +4,6 @@ import { backArt, cardArt, figureArt, smallArt, SUIT } from './art.ts'
 import { oneSuit, rankOf, suitOf, type Held, type Suit } from './cards.ts'
 import type { Reader } from './reader.ts'
 import type { Hand } from './rules.ts'
-import { specialName } from './words.ts'
 
 const ICONS = {
   undo: <path d="M8.5 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-3" />,
@@ -43,11 +42,11 @@ export const Fan = ({ cards, onFix }: { cards: Held[]; onFix?: (i: number) => vo
 
 export const deng = (h: Hand) => `${h.deng} เด้ง`
 /** Why two cards count double. */
-export const whyDeng = (cards: Held[]) => (oneSuit(cards) ? 'ดอกเดียวกัน' : 'ไพ่คู่')
+export const whyDeng = (cards: Held[]) => (oneSuit(cards) ? 'ดอกเดียวกัน' : 'เลขเหมือนกัน')
 
 /** The points beside my cards. */
 export const Points = ({ hand }: { hand: Hand }) => (
-  <div className="idx"><b>{hand.points}</b><span>แต้ม</span>{hand.deng > 1 && !specialName(hand) && <span className="x">{deng(hand)}</span>}</div>
+  <div className="idx"><b>{hand.points}</b><span>แต้ม</span>{hand.deng > 1 && <span className="x">{deng(hand)}</span>}</div>
 )
 
 // ---- The big words: SVG text in a box measured for that word, so that no tone mark is cut or touches anything.
@@ -72,6 +71,9 @@ export function Word({ text, className = '', fill = 'var(--paper)', right }: { t
   )
 }
 
+/** The teasing line, read after the answer. It lies over the page, so it moves nothing and takes no tap. */
+export const Joke = ({ text }: { text: string }) => <p className="joke"><span>{text}</span></p>
+
 // ---- The frame
 
 type Color = 'red' | 'ink' | 'blue' | 'dim' | 'paper' | 'yel'
@@ -87,6 +89,8 @@ type PageProps = {
   /** Instead of the woven band. */
   band?: ReactNode
   up: ReactNode
+  /** Laid over the band. */
+  joke?: string | null
   children?: ReactNode
   scroll?: boolean
   onTap?: () => void
@@ -94,7 +98,7 @@ type PageProps = {
 const light = (c: Color) => c === 'paper' || c === 'yel'
 
 /** The phone as a playing card: `up` stands on the upper half, the children on the lower one. */
-export const Page = ({ name, top, bot, rays, back, under, band, up, children, scroll, onTap }: PageProps) => (
+export const Page = ({ name, top, bot, rays, back, under, band, up, joke, children, scroll, onTap }: PageProps) => (
   // A tap anywhere ends the moment after a result; the button in it does the same, so nothing is lost for a keyboard.
   // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
   <main className={`ph ${light(top) ? 'bright' : ''}`} onClick={onTap && ((e) => (e.target as Element).closest('button') || onTap())}>
@@ -103,6 +107,7 @@ export const Page = ({ name, top, bot, rays, back, under, band, up, children, sc
       <div className={`half top ${top} ${rays ? 'rays' : ''}`}><i />{back}</div>
       {bot && (band ?? <div className="sash" />)}
       <section className={`up ${light(top) ? 'onp' : ''} ${top}`}>{up}</section>
+      {joke && <Joke text={joke} />}
       {children && <section className={`dn ${bot && light(bot) ? 'onp' : ''} ${scroll ? 'scroll' : ''}`}>{children}</section>}
     </div>
   </main>

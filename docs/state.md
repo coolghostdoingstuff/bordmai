@@ -6,15 +6,30 @@ The dealer's cards are not known and never entered (owner, 31 Dec). Saved data t
 
 ## The round (`src/night.ts`)
 - The advice counts as followed. `play.move` holds only what the player chose against it (or chose at all, when the advice is off). What was done is read from the cards at the end: two = stayed, three = drew.
-- A result saves the round at the tap and empties the hand; the 1.2 s moment is only a picture (`App.tsx`). A reload in that moment loses nothing.
+- A result saves the round at the tap and empties the hand; the 1.8 s moment is only a picture (`App.tsx`). A reload in that moment loses nothing.
 - `play.advice` keeps what the app had said when the third card came: "same suit" pressed only then may change the advice for the two, not what was followed.
 - Back goes one step: third card, own choice, hand, last round. By hand the first card stays in its slot; the next step back takes it out, and only the one after that opens the last round.
 - **Taps not meant** (`src/taps.ts`): the second half of a double tap (within 400 ms and 24 px, on another button of another screen) does not count; the keys are deaf for 500 ms after they came by themselves at the end of the 1.2 s. A tap elsewhere, or the same button again, always counts.
 - "Dealer's pok / fold" is one button: lost 1, neither for nor against the advice; "fold ½" is one more tap on the lost screen. It offers only what the house rules allow: no fold below the draw limit, no "pok" where a dealer's pok does not end the round.
 
+## The teasing line (`src/captions.ts`, texts in `src/captions.json`)
+- One on every answer and result (owner, 31 Dec, as from a friend at the table). It is a strip laid over the woven band; on a pok across the robe of the king or queen, after card 3 under the chance. It moves nothing, takes no tap, and comes after the answer for a screen reader.
+- **Which kind:** `must_draw` below the limit, or when drawing is better by 20 points or more. `better_draw` for other draws, also my own against the advice. `stay_close` when the chances are 10 points or less apart, and for staying against the advice. After card 3 "good" = 50 % or more and no worse than the two cards. "Big" = 2 deng or more. Another multiple tapped on a lost round changes the kind.
+- **Three texts have a condition** (top of the file): "blank" only with 0 points, "trust me, stay" only when the app says stay, "told you" and "sorry" only when it had said draw.
+- Random, never the same twice in a row of one kind. The last 8 of each kind are kept with their hand and round (`bordmai.captions` in the browser's store), so a reload, a step back or a sleeping camera brings the same text.
+- No text for: advice off, before the choice. New texts: 28 characters fit at 360 px in one line; `test/flows.mjs` measures every one it meets.
+
+## The house rules (`src/rules.ts`, owner, 31 Dec 09:47)
+- Two cards with 0 to 3 points must draw, 4 to 7 may choose, 8 and 9 are a pok. Multiple = how many cards share one number, or else one suit, all cards of the hand: two cards 2, three cards 3, never more. Two of three alike count nothing. No other hands: three of one number, a row, J Q K are only their points.
+- A hand is a pok or its points; the higher multiple decides equal points. A pok beats every other hand.
+- Fixed now: the multiples. Still settings: forced draw, equal points, folding, the dealer's pok, when the dealer is taken to draw.
+- Advice under these rules: 4 always draws; 5 draws, but stays when both cards are of one suit; 6 and 7 stay.
+- Checked with a second, separately written count of every deal: all 169 kinds of two cards, 60 hands of three.
+- Rounds saved by older versions open: the score stays as told, the hand itself is worked out again by these rules.
+
 ## Cards by rank only (`src/cards.ts`)
 - `7?` = suit not told, and not all of one suit; `7*` = all cards of the hand share a suit, not known which. "Same suit" before the last rank makes the second kind. If it is not pressed, the hand counts as not of one suit.
-- Points, pairs, trips, straights, faces and one-suit multiples come out right from that.
+- Points and multiples come out right from that.
 - **The chance** is the plain mean over every real hand the ranks can be, all equally likely, each counted exactly as before (`realHands`, `odds`). That is what a player knows who has seen only the ranks. For two cards it makes no difference: suits matter only by being the same or not, so all real hands have the same chance. For three they differ a little, by which cards the dealer cannot have. Tested against the mean of all hands, one by one.
 - A card read by the camera and one tapped can stand in one hand; the read one keeps its suit. Two tapped as one suit and a third one read: the app asks once whether it is the same suit (`askSuit`).
 
@@ -58,4 +73,3 @@ The screens know only this file. A real reader is an object with the type `Reade
 - The chances take the dealer to draw on 0 to 4 points (house rule page). A real dealer chooses freely.
 - With "the dealer's pok ends the round" on, the chance leaves dealer poks out from my choice on (Eri, 31 Dec); when I hold a pok, or with the rule off, they count.
 - With the advice off, no chance is shown before the choice; after it, it is.
-- UNSURE hands are marked in `test/rules.test.ts`: A 2 3 and Q K A count as straights, straight before three faces (J Q K is a straight), the low set without three faces, trips compared by the card (ace lowest, king highest).

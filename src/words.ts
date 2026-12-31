@@ -1,5 +1,5 @@
 import type { Why } from './reader.ts'
-import type { Hand, Kind } from './rules.ts'
+import type { Hand } from './rules.ts'
 
 /** Why the keys are there instead of the camera. */
 export const NO_CAMERA: Record<Why, string> = {
@@ -9,20 +9,8 @@ export const NO_CAMERA: Record<Why, string> = {
   ended: 'กล้องไม่ว่าง',
 }
 
-const KIND: Record<Exclude<Kind, 'pok' | 'points'>, string> = {
-  trips: 'ตอง',
-  straightFlush: 'สเตรทฟลัช',
-  straight: 'เรียง',
-  faces: 'สามเหลือง',
-}
-
-/** The hand's own name, or null when only its points count. */
-export const specialName = (h: Hand) => (h.kind === 'pok' || h.kind === 'points' ? null : KIND[h.kind])
-
-export function handName(h: Hand) {
-  const name = h.kind === 'pok' ? `ป๊อก ${h.points}` : specialName(h) ?? `${h.points} แต้ม`
-  return h.deng > 1 ? `${name} ${h.deng} เด้ง` : name
-}
+/** ป๊อก 9, or the points. */
+export const handName = (h: Hand) => (h.kind === 'pok' ? `ป๊อก ${h.points}` : `${h.points} แต้ม`)
 
 /** +3, −1, 0, −2½ */
 export function signed(n: number) {

@@ -148,11 +148,8 @@ export function stepOf(s: State): Step {
   return move ?? said(s) ?? 'choose'
 }
 
-/** The multiples a dealer may have won with; a dealer who beats a pok has a pok. */
-export function dealerDengs(r: Round, rules: Rules): number[] {
-  if (r.dealerPok || r.hand.kind === 'pok') return rules.twoCardDeng ? [1, 2] : [1]
-  return rules.threeCards === 'home' ? [1, 2, 3, 5] : [1, 2, 3]
-}
+/** The multiples a dealer may have won with; a dealer who beats a pok has a pok, so two cards. */
+export const dealerDengs = (r: Round): number[] => (r.dealerPok || r.hand.kind === 'pok' ? [1, 2] : [1, 2, 3])
 
 /** HR 9: folding is for two cards, no pok, that the house rule does not force to draw. */
 export const canFold = (cards: Held[], rules: Rules) => {
@@ -184,7 +181,6 @@ const KEY = 'bordmai.1'
 
 const MOVES: unknown[] = [null, 'draw', 'stay'] satisfies (Move | null)[]
 const OUTCOMES: unknown[] = ['win', 'tie', 'lose'] satisfies Outcome[]
-const KINDS: unknown[] = ['pok', 'trips', 'straightFlush', 'straight', 'faces', 'points'] satisfies Hand['kind'][]
 
 const isCard = (c: unknown): c is Held =>
   DECK.includes(c as Card) || (typeof c === 'string' && ['?', '*'].includes(suitOf(c as Held)) && RANKS.includes(rankOf(c as Held)))
@@ -193,13 +189,11 @@ const isCard = (c: unknown): c is Held =>
 const isHand = (cards: unknown): cards is Held[] =>
   Array.isArray(cards) && (cards.length === 2 || cards.length === 3) && cards.every(isCard) && cards.every((c, i) => suitOf(c) === '?' || !cards.includes(c, i + 1))
 
-/** One saved round, also from an older version of the page; null when it is damaged. */
-function readRound(r: Partial<Round> | null): Round | null {
-  if (!r || !isHand(r.cards) || !r.hand || !KINDS.includes(r.hand.kind) || !OUTCOMES.includes(r.outcome) || !MOVES.includes(r.move) || !MOVES.includes(r.advice)) return null
-  const { points, deng, strength } = r.hand
-  if (![r.score, points, deng, strength].every(Number.isFinite)) return null
-  const { cards, hand, outcome, score, move, advice } = r as Round
-  return { cards, hand, outcome, score, move, advice, folded: r.folded === true, dealerPok: r.dealerPok === true }
+/** One saved round, also from an older version of the page; null when it is damaged. Older versions knew more hands: it is looked at anew. */
+function readRound(r: Partial<Round> | null, rules: Rules): Round | null {
+  if (!r || !isHand(r.cards) || !OUTCOMES.includes(r.outcome) || !MOVES.includes(r.move) || !MOVES.includes(r.advice) || !Number.isFinite(r.score)) return null
+  const { cards, outcome, score, move, advice } = r as Round
+  return { cards, hand: evaluate(cards, rules), outcome, score, move, advice, folded: r.folded === true, dealerPok: r.dealerPok === true }
 }
 
 /** What was saved, as far as it is sound: damaged parts are left out, so that the page always opens. */
@@ -211,7 +205,7 @@ function read(text: string, now: Date): State {
     if (v !== undefined && RULE_VALUES[k].includes(v)) rules[k] = v
   }
   for (const k of Object.keys(RULE_VALUES) as (keyof Rules)[]) keep(k)
-  const all = Array.isArray(saved.rounds) ? saved.rounds.map(readRound) : []
+  const all = Array.isArray(saved.rounds) ? saved.rounds.map((r) => readRound(r, rules)) : []
   const play = saved.play
   return tonight({
     rules,
