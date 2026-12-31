@@ -7,9 +7,13 @@ import type { Held } from '../src/cards.ts'
 import { pass, type Gate, type Reader, type ReaderState } from '../src/reader.ts'
 
 // Only what the wrapper touches of a page.
-const element = () => ({ append() {}, remove() {}, setAttribute() {}, play: async () => { played++ } })
-let played = 0
-Object.assign(globalThis, { document: { createElement: element, createElementNS: element, body: element() } })
+const element = (kind?: string) => {
+  if (kind === 'video') videos++
+  return { append() {}, remove() {}, setAttribute() {}, videoWidth: 1080, videoHeight: 1920, readyState: 4, getContext: () => ({ drawImage() { painted++ } }) }
+}
+let videos = 0, painted = 0, frames: ((now: number) => void)[] = []
+const frame = (now: number) => { const all = frames; frames = []; for (const f of all) f(now) }
+Object.assign(globalThis, { requestAnimationFrame: (f: (now: number) => void) => frames.push(f), document: { createElement: element, createElementNS: element, body: element() } })
 Object.defineProperty(globalThis, 'navigator', { value: { mediaDevices: {} }, configurable: true })
 
 const card = (s: string) => ({ rank: s.slice(0, -1), suit: s.slice(-1) })
@@ -123,15 +127,26 @@ test('the keys say why, and only a refusal is remembered', async () => {
   }
 })
 
-test('the picture on the screen is told to play, before and after the camera is there', async () => {
-  const { reader, runs } = rig(), box = element() as unknown as HTMLElement
-  reader.show(box)
+test('one video for the life of the page; the boxes are painted from it, a new one at once', async () => {
+  const { reader } = rig(), box = element() as unknown as HTMLElement
+  videos = 0
+  frames = []
+  const away = reader.show(box)
   await open(reader)
-  played = 0
-  runs[0]!.say({ kind: 'opening', allowed: true })
-  assert.equal(played, 1)
+  painted = 0
+  frame(1000)
+  assert.equal(painted, 1)
   reader.show(box)
-  assert.equal(played, 2)
+  assert.equal(painted, 3, 'both, without waiting for the next frame')
+  away()
+  frame(1100)
+  assert.equal(painted, 4)
+  reader.stop()
+  frame(1200)
+  assert.deepEqual([painted, frames.length], [4, 0], 'asleep: nothing is painted')
+  await open(reader)
+  frame(1300)
+  assert.deepEqual([painted, videos], [5, 1])
 })
 
 test('without https nothing is fetched', () => {

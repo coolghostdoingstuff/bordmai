@@ -11,7 +11,8 @@ class FakeWorker {
   postMessage({ id }: { id: number }) { if (alive) queueMicrotask(() => this.onmessage({ data: { id, cards: [] } })) }
   terminate() { this.ended = true }
 }
-const track = { stop() {}, muted: false }
+let stopped = 0
+const track = { stop() { stopped++ }, muted: false }
 let camera: () => Promise<unknown> = async () => ({ getTracks: () => [track], getVideoTracks: () => [track] })
 Object.assign(globalThis, {
   Worker: FakeWorker,
@@ -21,9 +22,11 @@ Object.defineProperty(globalThis, 'navigator', { value: { mediaDevices: { getUse
 const { openCardCamera } = await import('../public/card-reader/reader.mjs')
 
 const settle = () => new Promise(setImmediate)
+/** The picture of the video moves. */
+let moves = true, play = async () => {}
 async function open() {
   const said: { kind: string; why?: string }[] = []
-  const video = { videoWidth: 1080, videoHeight: 1920, readyState: 4, play: async () => {} } as unknown as HTMLVideoElement
+  const video = { videoWidth: 1080, videoHeight: 1920, readyState: 4, play, get currentTime() { return moves ? performance.now() : 7 } } as unknown as HTMLVideoElement
   openCardCamera(video, { expected: 2, onState: (s) => said.push(s) })
   await settle()
   return said
@@ -50,4 +53,47 @@ test('each way the camera does not open has its own name', async () => {
     camera = () => Promise.reject(Object.assign(new Error('no'), { name }))
     assert.deepEqual((await open()).at(-1), { kind: 'closed', why })
   }
+})
+
+test('the picture stands still: play again, then the camera once more, then the keys', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  let now = 0, played = 0, opened = 0
+  const clock = mock.method(performance, 'now', () => now)
+  const pass = async (ms: number) => { for (let i = 0; i < ms; i += 50) { now += 50; mock.timers.tick(50); await settle() } }
+  play = () => { played++; return Promise.reject(new Error('refused')) }
+  camera = async () => { opened++; return { getTracks: () => [track], getVideoTracks: () => [track] } }
+  const said = await open()
+  await pass(4000)
+  assert.deepEqual([played, opened], [1, 1], 'it moves: nothing is done')
+  moves = false
+  stopped = 0
+  await pass(2000)
+  assert.deepEqual([played, opened, stopped], [2, 1, 0])
+  await pass(1500)
+  assert.deepEqual([played, opened, stopped, said.at(-1)!.kind], [3, 2, 1, 'searching'], 'the old one is let go, the screens hear nothing')
+  await pass(3500)
+  assert.deepEqual(said.at(-1), { kind: 'closed', why: 'failed' })
+  assert.deepEqual([opened, stopped], [2, 2])
+  moves = true
+  play = async () => {}
+  clock.mock.restore()
+  mock.timers.reset()
+})
+
+test('the clock runs but no new picture is told of: opened again once, never closed for it', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  let now = 0, opened = 0, left = 0, next: (() => void) | undefined
+  // Five pictures are told of after each opening, then none.
+  const tell = () => { if (left && next) setTimeout(() => { left--; const f = next; next = undefined; f?.() }, 100) }
+  const clock = mock.method(performance, 'now', () => now)
+  camera = async () => { opened++; left = 5; setTimeout(tell, 50); return { getTracks: () => [track], getVideoTracks: () => [track] } }
+  const said: string[] = []
+  const video = { videoWidth: 1080, videoHeight: 1920, readyState: 4, paused: false, play: async () => {}, get currentTime() { return now }, requestVideoFrameCallback: (f: () => void) => { next = f; tell() } } as unknown as HTMLVideoElement
+  openCardCamera(video, { expected: 2, onState: (s) => said.push(s.kind) })
+  await settle()
+  for (let i = 0; i < 1200; i++) { now += 50; mock.timers.tick(50); await settle() }
+  assert.equal(opened, 2)
+  assert.ok(!said.includes('closed'), 'still open after a minute')
+  clock.mock.restore()
+  mock.timers.reset()
 })

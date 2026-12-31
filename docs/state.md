@@ -1,6 +1,6 @@
 # State, 31 Dec 2026, branch `camera`
 
-Works: whole rounds in look A with the shorter flow (`docs/screens.md`), picked by hand by rank; tonight; house rules; from the Home Screen and without a connection. The camera reads my two cards and the third one, and the answer comes by itself (`src/cardCamera.ts`). **Tried only with made-up pictures in Chromium: no real card, no real camera, no iPhone.** The first visit begins with "tap to open the camera"; after that the camera opens with the app.
+Works: whole rounds in look A with the shorter flow (`docs/screens.md`), picked by hand by rank; tonight; house rules; from the Home Screen and without a connection. The camera reads my two cards and the third one, and the answer comes by itself (`src/cardCamera.ts`). **Tried with made-up pictures in Chromium; on the owner's iPhone the camera opens (31 Dec), but hung at the next round: changed since, not tried there again. No real card yet.** The first visit begins with "tap to open the camera"; after that the camera opens with the app.
 
 The dealer's cards are not known and never entered (owner, 31 Dec). Saved data that is damaged or from an older version always opens; damaged rounds are left out.
 
@@ -49,7 +49,7 @@ The screens know only this file. A real reader is an object with the type `Reade
 | `unsure` | One card is not sure: `cards` = the sure ones, `candidates` = up to four guesses, best first (one alone is filled up from `guesses`). It stays until `look()` is called or the cards are gone, so that nothing changes under the finger. |
 | `sure` | All cards that were asked for, and only the new ones. |
 | `look({ want, known })` | `want` 2 with nothing known, or 3 with my two cards. Leave out the known ones (`newOnes`, it also copes with tapped cards). More new cards in view than wanted: go on reading. `null` = keep the picture, read nothing. The state goes to `searching` or stays; it never carries an old `sure` over as a new one. |
-| `show(box)` | Puts the live picture into the box, filling it, and marks the cards it sees (paper white, 7 px; yellow while being read). Two boxes at once happen during a move, so one `<video>` for each. |
+| `show(box)` | Puts the live picture into the box, filling it, and marks the cards it sees (paper white, 7 px; yellow while being read). Two boxes at once happen during a move. The real camera paints all of them from its one `<video>` (`docs/camera.md`). |
 
 - **The old hand is not read again.** `pass()` sits between reader and screens: after a result or a step back it lets nothing through until no card was seen for 1 s, or only other cards are seen. The reader need not care.
 - `useReader.ts` opens the camera when the app opens, closes it when the page is hidden, and lets it sleep after 2 minutes in which nothing changes and no card is seen, all are read (`sure`), or the screen asks for none (`idle` in `reader.ts`). It does not sleep while it opens or reads for a screen, or a guess waits for a tap.
@@ -57,7 +57,7 @@ The screens know only this file. A real reader is an object with the type `Reade
 - **When the camera runs:** never before the first tap; from then on it opens with the app (`bordmai.camera` in the browser's store: `yes`, or `no` after a refusal, then the keys come first). Off on a hidden page and under the keys, tonight and the rules; back by itself if it ran before. No https, no camera, refused, files failed or not there after 15 s, taken away by the phone: the keys, and "use the camera" there tries again.
 - **Its files** (16 MB stored, 4.4 MB sent) are fetched when the camera is opened, not at the first visit. Once it has read a picture, `src/sw.js` keeps them for use without a connection. The build puts them into `/card-reader-<version>/`, so an old module never meets new weights; someone who uses the camera gets a new reader together with the new app, all or nothing. The page does not reload for a new version while the camera opens.
 - A third card of the same rank as one tapped by rank is a new card only when both are in the picture. Held up alone it is taken for the known one: hold up all three, or tap it.
-- **Browser checks, run by hand** after `npm run build`: `training/app-check.mjs` (rounds with the camera, sheets, hidden page, no connection, refused, files stuck, new version), `training/app-hands.mjs` (random hands), `test/flows.mjs` (by hand).
+- **Browser checks, run by hand** after `npm run build`: `training/app-check.mjs` (rounds with the camera, sheets, hidden page, no connection, refused, files stuck, new version), `training/picture-check.mjs` (5 rounds each way: the live picture keeps moving, one video plays, it comes back when it stops), `training/app-hands.mjs` (random hands), `test/flows.mjs` (by hand).
 
 ## Home Screen
 - `src/sw.js` keeps all our files, and only those. It looks for a new version at each opening and each time the app comes back from the background; the page opens again with it as soon as no hand is in play (`src/useUpdate.ts`), also not with one card tapped, at a result, or on the pages for tonight and the rules. With a camera this means a new start of it, and maybe the browser's question again. The version before stays stored for a page still open. A phone that has the build before this one needs one more opening for the change.
@@ -68,7 +68,8 @@ The screens know only this file. A real reader is an object with the type `Reade
 - "A finger covers the corner" (not trained, never shown); sound; being the dealer oneself; stakes other than 1 point; old nights (only tonight is kept).
 
 ## To decide or to try
-- **Not tried on a real iPhone, and not in Safari's engine at all:** only Chromium, at 402 x 874, 402 x 740, 360 x 640 and 375 x 553. To look at first: the two halves and the band, the grain, the big words, the Home Screen edges, the screen staying on, the first opening without a connection.
+- **The next round on the iPhone:** the hang of 31 Dec was never seen in Safari's engine here, so the cause is likely, not proved. If it still hangs, look next at the camera being opened anew after every hand from the keys.
+- **Hardly tried on a real iPhone:** only the first opening of the camera; the rest in Chromium only, at 402 x 874, 402 x 740, 360 x 640 and 375 x 553. To look at first: the two halves and the band, the grain, the big words, the Home Screen edges, the screen staying on, the first opening without a connection.
 - Advice picks the better chance to win. By expected points it would differ on some close hands, such as a pair of twos.
 - The chances take the dealer to draw on 0 to 4 points (house rule page). A real dealer chooses freely.
 - With "the dealer's pok ends the round" on, the chance leaves dealer poks out from my choice on (Eri, 31 Dec); when I hold a pok, or with the rule off, they count.

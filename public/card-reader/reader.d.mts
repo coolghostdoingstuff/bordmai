@@ -36,7 +36,7 @@ export type State =
   | ({ kind: "unsure"; cards: UnsureCard[]; ms: number } & Live)
   /** The hand, left to right. It stays, with live outlines, until the cards leave, another sure hand comes or `ask` is called. `ms` = how long the read took. */
   | ({ kind: "sure"; cards: SeenCard[]; ms: number } & Live)
-  /** The end; no more states follow. refused = no permission, none = no camera, failed = nets or video did not start or no longer answer, ended = the camera is in use elsewhere, or the phone took it away while the page is shown, asked = close(). */
+  /** The end; no more states follow. refused = no permission, none = no camera, failed = nets or video did not start or no longer answer, also after playing again and one new opening of the camera, ended = the camera is in use elsewhere, or the phone took it away while the page is shown, asked = close(). */
   | { kind: "closed"; why: "refused" | "none" | "failed" | "ended" | "asked" };
 
 /** Opens the rear camera into `video` (needs https or localhost; the first time from a tap) and reads until `close`.

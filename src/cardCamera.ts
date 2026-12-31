@@ -31,11 +31,8 @@ const nameOf = (c: { rank: string; suit: string }) => `${c.rank}${c.suit}` as Ca
 const question = ({ want, known }: Wanted) =>
   ({ expected: want - known.length, exclude: known.map((c: Held) => ({ rank: rankOf(c), suit: suitOf(c) })) })
 
-/** Not left to `autoplay` alone: a phone may ignore it. */
-const play = (picture: HTMLVideoElement, source: HTMLVideoElement) => {
-  picture.srcObject = source.srcObject
-  picture.play().catch(() => undefined)
-}
+/** At least so many ms between two pictures on the screen: about 30 a second. */
+const PAINT = 30
 
 /** What the reader says, in the words of the screens. `before` = the state until now. */
 export function told(said: Live, before: ReaderState): ReaderState {
@@ -54,7 +51,7 @@ export function cardCamera({ load, opensItself, refused, onOpened }: Options): R
   /** One start until its stop. What an older one still says is not heard. */
   let run: Run | null = null
   let slow: ReturnType<typeof setTimeout> | undefined, video: HTMLVideoElement | undefined
-  const listeners = new Set<() => void>(), boxes = new Map<HTMLVideoElement, SVGSVGElement>()
+  const listeners = new Set<() => void>(), boxes = new Map<HTMLCanvasElement, SVGSVGElement>()
 
   const set = (next: ReaderState) => {
     if (JSON.stringify(next) !== JSON.stringify(state)) {
@@ -69,9 +66,26 @@ export function cardCamera({ load, opensItself, refused, onOpened }: Options): R
     const camera = run?.camera
     run = null
     camera?.close()
-    for (const picture of boxes.keys()) picture.srcObject = null
+    for (const picture of boxes.keys()) picture.width = 0 // empty, not the last picture
     mark()
     set(why ? { at: 'refused', why } : { at: 'off' })
+  }
+
+  // Only one video plays, from the start of the camera to its end. The boxes come and go with the screens and are painted from
+  // it: a phone may stop a video when another one with the same stream begins, or when it is taken out of the page.
+  let frame = 0, painted = 0
+  const paint = () => {
+    if (!video?.videoWidth || video.readyState < 2) return
+    for (const picture of boxes.keys()) {
+      if (picture.width !== video.videoWidth || picture.height !== video.videoHeight) Object.assign(picture, { width: video.videoWidth, height: video.videoHeight })
+      picture.getContext('2d', { alpha: false })!.drawImage(video, 0, 0)
+    }
+  }
+  const tick = (now: number) => {
+    frame = run && boxes.size ? requestAnimationFrame(tick) : 0
+    if (!frame || now - painted < PAINT) return
+    painted = now
+    paint()
   }
 
   /** The outlines of the cards in every box: white, yellow while being read. */
@@ -94,8 +108,9 @@ export function cardCamera({ load, opensItself, refused, onOpened }: Options): R
     if (!navigator.mediaDevices) return set({ at: 'refused', why: 'none' }) // no https
     const me: Run = {}
     run = me
+    frame ||= requestAnimationFrame(tick)
     if (!video) {
-      // The picture that is read. Safari wants it on the page.
+      // The one live picture. Safari wants it on the page.
       video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, className: 'reads' })
       document.body.append(video)
     }
@@ -107,10 +122,7 @@ export function cardCamera({ load, opensItself, refused, onOpened }: Options): R
         if (said.why === 'refused') onOpened(false)
         return end(said.why === 'asked' ? undefined : said.why)
       }
-      if (said.kind === 'opening') {
-        if (said.allowed) for (const picture of boxes.keys()) play(picture, source)
-        return set({ at: said.allowed ? 'opening' : 'asking' })
-      }
+      if (said.kind === 'opening') return set({ at: said.allowed ? 'opening' : 'asking' })
       if (first) onOpened(true)
       first = false
       mark(said)
@@ -140,16 +152,16 @@ export function cardCamera({ load, opensItself, refused, onOpened }: Options): R
       return () => void listeners.delete(changed)
     },
     show: (box) => {
-      const picture = Object.assign(document.createElement('video'), { muted: true, playsInline: true, autoplay: true })
+      const picture = Object.assign(document.createElement('canvas'), { width: 0 })
       const marks = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
       marks.setAttribute('class', 'marks')
       marks.setAttribute('preserveAspectRatio', 'xMidYMid slice')
       boxes.set(picture, marks)
       box.append(picture, marks)
-      if (run && video) play(picture, video)
+      paint() // at once, no dark box between two screens
+      if (run) frame ||= requestAnimationFrame(tick)
       return () => {
         boxes.delete(picture)
-        picture.srcObject = null
         picture.remove()
         marks.remove()
       }

@@ -109,7 +109,7 @@ async function open(film, { grant = true } = {}) {
   const { b, at, tap, shot, p } = await open(clip, { grant: false });
   await at("nap"); await tap(".rest button"); await at("pick"); await p.waitForTimeout(500); await shot("18");
   await p.reload(); await at("pick", 3000); await tap(".keys .btn:nth-child(5)"); await tap(".keys .btn:nth-child(3)"); await p.waitForTimeout(800);
-  assert.equal(await p.locator(".live video").count(), 0); console.log("refused: keys, also at the next opening"); await b.close();
+  assert.equal(await p.locator(".live canvas").count(), 0); console.log("refused: keys, also at the next opening"); await b.close();
 }
 { // The big file does not come: the keys, by hand at once or by themselves.
   const { b, at, tap, running, p } = await open(clip);

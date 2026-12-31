@@ -116,13 +116,13 @@ b,h1{font-weight:700} svg{display:block} .pip{width:1em;height:1em}
 
 /* ---- camera screens */
 .pic{position:absolute;inset:0;overflow:hidden;background:#33201B} .pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* outlines of the cards the camera sees; .reads = the picture the reader works on, never looked at */
+/* outlines of the cards the camera sees; .reads = the one video that plays: read, and painted into the boxes; under the screens, but drawn, so that no phone rests it */
 .marks polygon{fill:none;stroke:#FFFAEE;stroke-width:7px;stroke-linejoin:round;vector-effect:non-scaling-stroke} .marks .unread{stroke:var(--yel)} .live .marks polygon{stroke-width:3px}
 /* the small window shows only the part of a tall picture that is read, so the cards are larger */
 .live .pic>*{transform:scale(1.33)}
 /* the places to hold the cards are shown: nothing is being read, so nothing is outlined, the old hand neither */
 .pic:has(+.guide) .marks{display:none}
-.reads{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.reads{position:fixed;left:0;top:0;width:2px;height:2px;z-index:-1;pointer-events:none}
 .see{position:absolute;inset:auto 0 0;height:calc(var(--low) + var(--cut))} .guide{position:absolute;inset:0;width:100%;height:100%}
 .top .shade{position:absolute;inset:0 0 auto;height:calc(var(--ft) + 120px);background:linear-gradient(#120608D9,#12060899 55%,#0000)}
 .cam .half.top::before,.cam .half.top>i,.bot:has(.see)::before,.bot:has(.see)>i{display:none} .cam .top::after,.bot:has(.see)::after{--fo:.6;z-index:2}

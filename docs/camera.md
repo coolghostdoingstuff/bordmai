@@ -29,11 +29,16 @@ camera.close()
 - Vite does not let source files import from `public/`, hence the import by address. Nothing is sent anywhere: only the files of the site itself are fetched.
 
 ## In the app (`src/cardCamera.ts`)
-- One hidden `<video>` is read; each box on the screen has its own `<video>` on the same stream, and the outlines over it: yellow while being read, paper white when sure, none while the places to hold the cards are shown.
+- One `<video>` plays from the start of the camera to its end, 2 px large under the screens. It is read, and painted about 30 times a second into a `<canvas>` in each box of the screens. Never a second video on the stream, never one moved or taken out: a phone may then stop the others. Over each box lie the outlines: yellow while being read, paper white when sure, none while the places to hold the cards are shown.
 - `unsure` with one open card is frozen until the player answers or the cards are gone. With two open cards the app goes on reading.
 - `dark` = no card and a mean brightness under 16 (until 22 again). A guess: made-up hands were still read at 24, no real room was measured.
 - `covered` is not trained and never said.
 - The keys say why they are there (`NO_CAMERA` in `src/words.ts`). Only a refusal is remembered for the next opening.
+
+## When the picture stops
+- `reader.mjs` looks four times a second whether new pictures come. A video at pause is played again at once, one that stands still after 1.5 s (3 s for the first picture). Still nothing 1.5 s later: the old stream is let go and the camera opened again, on the same screen. If only the news of pictures stops while the clock of the video runs, it is opened again once and never closed. Stopped again within 10 s: `failed`, the keys, where "use the camera" tries again. So a reload is never needed.
+- Pictures are counted with `requestVideoFrameCallback`, only while the video is not at pause (Chromium also calls it then). Without it the time of the video counts.
+- Before 31 Dec, 11:30 every box had its own video. With a browser that stops the other videos of a stream (played by `training/picture-check.mjs`, "strict") the reader's one stood still and the next round never came.
 
 ## Cards of others
 A card lower than 0.7 of mine is left out (`FAR` in `core.mjs`), as the mean of the last 8 pictures: one picture alone is off by a tenth and more. Mine = my known cards when they are in view, however far away the hand is; else the tallest card in the picture or my last sure hand, whichever is taller, kept until the page is closed.
