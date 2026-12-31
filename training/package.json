@@ -1,0 +1,27 @@
+{
+  "name": "bordmai-camera-training",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/alfa-slab-one": "6.0.2",
+    "@fontsource/antonio": "6.0.1",
+    "@fontsource/arvo": "6.0.0",
+    "@fontsource/bitter": "6.0.2",
+    "@fontsource/crimson-text": "6.0.2",
+    "@fontsource/domine": "6.0.2",
+    "@fontsource/josefin-slab": "6.0.0",
+    "@fontsource/league-gothic": "6.0.2",
+    "@fontsource/libre-baskerville": "6.0.2",
+    "@fontsource/libre-franklin": "6.0.2",
+    "@fontsource/noto-serif": "6.0.2",
+    "@fontsource/old-standard-tt": "6.0.2",
+    "@fontsource/oswald": "6.0.2",
+    "@fontsource/playfair-display": "6.0.2",
+    "@fontsource/roboto-condensed": "6.0.1",
+    "@fontsource/roboto-slab": "6.0.2",
+    "@fontsource/rokkitt": "6.0.2",
+    "@fontsource/zilla-slab": "6.0.0",
+    "onnxruntime-web": "1.31.1",
+    "playwright-core": "1.65.0"
+  }
+}

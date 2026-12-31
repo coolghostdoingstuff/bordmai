@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>บอดมั้ย · ลองกล้อง</title>
+<style>
+  :root { --ink: #16203a; --blue: #1f3fbf; --red: #cf1f3a; --mint: #8cffd2; --yellow: #ffd84d; --mat: #d2ab69; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mat); color: var(--ink); font: 700 17px/1.4 "Sukhumvit Set", "Avenir Next", system-ui, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 8px 12px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+  button, .tile { background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; }
+  button { font: inherit; min-height: 48px; padding: 0 10px; touch-action: manipulation; }
+  button:disabled { opacity: .45; }
+  button.on { background: var(--ink); color: #fff; }
+  button.main { background: var(--blue); color: #fff; }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  #stage { position: relative; aspect-ratio: 3 / 4; width: min(100%, 40dvh); margin: 0 auto; background: var(--ink); border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .frame { position: absolute; inset: 14% 7%; border: 3px dashed #fff; border-radius: 14px; opacity: .8; }
+  .frame.read { border: 4px solid var(--mint); opacity: 1; }
+  #open { position: absolute; inset: auto 12% 12%; min-height: 64px; font-size: 21px; }
+  #outlines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--yellow); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 9 6; }
+  #outlines .sure { stroke: var(--mint); stroke-dasharray: none; }
+  .tag { position: absolute; transform: translate(-50%, -120%); padding: 0 8px; min-height: 40px; display: flex; align-items: center; background: #fff; border: 3px dashed var(--ink); border-radius: 10px; font-size: 24px; }
+  .tag.sure { border: 3px solid var(--ink); background: var(--mint); }
+  .red { color: var(--red); }
+  #speed { position: absolute; top: 8px; left: 8px; padding: 2px 8px; font-size: 17px; }
+  #say { min-height: 56px; padding: 8px 12px; font-size: 21px; display: flex; align-items: center; justify-content: space-between; }
+  #picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  #picker button { min-height: 44px; padding: 0; font-size: 21px; }
+  #list { margin: 0; padding: 8px 12px; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40dvh; overflow: auto; user-select: text; -webkit-user-select: text; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <div class="row" id="modes"></div>
+  <div class="row" id="lights"></div>
+  <div id="stage">
+    <video muted playsinline></video>
+    <div class="frame"></div>
+    <svg id="outlines" viewBox="0 0 300 400" aria-hidden="true"></svg>
+    <div id="tags"></div>
+    <div id="speed" class="tile" hidden></div>
+    <button id="open" class="main">เปิดกล้อง</button>
+  </div>
+  <div id="say" class="tile" role="status">ภาพไม่ออกจากเครื่องนี้</div>
+  <div class="row" id="judge"><button id="wrong" disabled>ผิด / อ่านไม่ออก</button><button id="right" class="main" disabled>ถูก</button></div>
+  <div id="picker" hidden></div>
+  <div class="row"><button id="type">แตะเอง</button><button id="copy">คัดลอกผล</button><button id="clear">ล้าง</button></div>
+  <pre id="list" class="tile"></pre>
+</main>
+<script type="module" src="/trial/trial.mjs"></script>
+</html>

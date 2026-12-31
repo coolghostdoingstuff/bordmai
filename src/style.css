@@ -1,0 +1,270 @@
+/* Look A, the card with two heads: tokens, parts, screens, sizes, motion. Values: docs/screens.md. */
+@font-face{font-family:Plex;font-weight:500;font-display:block;src:url(./fonts/ibm-plex-sans-thai-thai-500-normal.woff2);unicode-range:U+0E01-0E5B}
+@font-face{font-family:Plex;font-weight:500;font-display:block;src:url(./fonts/ibm-plex-sans-thai-latin-500-normal.woff2);unicode-range:U+0-FF,U+2000-22FF}
+@font-face{font-family:Plex;font-weight:700;font-display:block;src:url(./fonts/ibm-plex-sans-thai-thai-700-normal.woff2);unicode-range:U+0E01-0E5B}
+@font-face{font-family:Plex;font-weight:700;font-display:block;src:url(./fonts/ibm-plex-sans-thai-latin-700-normal.woff2);unicode-range:U+0-FF,U+2000-22FF}
+
+:root{
+  /* colour by meaning */
+  --red:#C92133;      /* draw; hearts and diamonds */
+  --red-deep:#A31526; /* inside the contour of a word on red */
+  --ink:#211B38;      /* stay; all text on paper; spades and clubs; lost */
+  --ink-deep:#151026;
+  --blue:#2447B0;     /* won; card back; "here now" */
+  --blue-deep:#1A3488;
+  --yel:#F8BE38;      /* pok; points won; the camera waits for card 3 */
+  --dim:#4B4560;      /* the lost moment */
+  --dim-deep:#39344C;
+  --paper:#FFFAEE;    /* the card itself; text on colour */
+  --paper-2:#F3E8D2;  /* paper in shade */
+  --line:#CDBFA6;     /* hairlines on paper, never text */
+  --soft:#5D5570;     /* second text on paper */
+  /* light */
+  --shadow:0 10px 22px -8px #1A0B1ACC;
+  /* grid: edge 8, print frame 7 further in, content 14 further in (22 from the glass); 4 columns, gap 10 */
+  --edge:8px; --in:14px; --gap:10px;
+  /* safe areas; from the Home Screen the page reaches under the clock, and only then its corners are round */
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --r:min(55px,var(--st));
+  /* time */
+  --quick:160ms; --turn:360ms; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#1D1226;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:Plex,sans-serif;font-weight:500;color:var(--ink);-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+b,h1{font-weight:700} svg{display:block} .pip{width:1em;height:1em}
+
+/* ---- the phone is a card: paper edge, printed face */
+.ph{position:absolute;inset:0;overflow:hidden;border-radius:var(--r);background:linear-gradient(135deg,#FFFDF7,#F3E6CD);container:phone/size;isolation:isolate}
+.face{position:absolute;inset:var(--top,var(--edge)) var(--edge) var(--edge);border-radius:max(6px,calc(var(--r) - var(--edge)));overflow:hidden;container-type:size;
+  --cut:13cqw;--low:222px;--ft:max(7px,calc(var(--st) - 10px));--fb:max(7px,calc(var(--sb) - 12px));--cw:96px}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #2a10204d;z-index:5}
+
+/* From the Home Screen the clock is always white: a card with a light upper half begins below it. */
+.bright{--top:max(var(--edge),calc(var(--st) - 4px));background:none} .bright .face{--ft:7px;border-top-left-radius:min(10px,max(6px,var(--st)));border-top-right-radius:min(10px,max(6px,var(--st)))}
+.bright::before{content:"";position:absolute;inset:max(0px,calc(var(--st) - 12px)) 0 0;border-radius:min(16px,var(--st)) min(16px,var(--st)) 0 0;background:linear-gradient(135deg,#FFFDF7,#F3E6CD)}
+
+/* two halves, each with its own colour, card-back print, lamp light and print frame */
+.half{position:absolute;inset:0;background:var(--c);color:var(--t);--t:var(--paper);--print:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='%23FFFAEE'%3E%3Cpath d='M18 0 36 18 18 36 0 18Z' stroke-width='1.3'/%3E%3Cpath d='M18 6 30 18 18 30 6 18Z' stroke-width='.7'/%3E%3C/g%3E%3Cpath d='M18 14 22 18 18 22 14 18Z M0-4 4 0 0 4-4 0Z M36-4 40 0 36 4 32 0Z M0 32 4 36 0 40-4 36Z M36 32 40 36 36 40 32 36Z' fill='%23FFFAEE'/%3E%3C/svg%3E")}
+.top{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--low)),0 calc(100% - var(--low) + var(--cut)))}
+.half>i{position:absolute;inset:0;background:var(--print) 50% 0/36px;opacity:var(--po,.15);-webkit-mask:radial-gradient(76% 40% at 50% 46%,#0000 52%,#000);mask:radial-gradient(76% 40% at 50% 46%,#0000 52%,#000)}
+.half::before{content:"";position:absolute;inset:0;background:var(--grain),radial-gradient(95% 46% at 50% 6%,var(--lamp,#FF9A5A1c),#0000),linear-gradient(#0000 40%,var(--dusk,#1A06142e))}
+.half::after{content:"";position:absolute;inset:var(--ft) 5px var(--fb);border:1.5px solid;outline:.8px solid;outline-offset:-4.5px;border-radius:3px;opacity:var(--fo,.42)}
+.half{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .1 0 0 0 .9 -.38'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+.red{--c:var(--red);--deep:var(--red-deep)} .ink{--c:var(--ink);--deep:var(--ink-deep);--lamp:#8A5FB03d;--dusk:#0A061533;--po:.13}
+.blue{--c:var(--blue);--deep:var(--blue-deep);--lamp:#7FA0FF3d} .dim{--c:var(--dim);--deep:var(--dim-deep);--lamp:#FFC89A1f;--po:.26}
+.paper{--c:var(--paper);--t:var(--ink);--deep:#FFFAEE;--lamp:#FFE9BE59;--dusk:#C9A46A1f;--po:0;--fo:.3}
+.yel{--c:var(--yel);--t:var(--ink);--deep:var(--yel);--lamp:#FFF3B080;--dusk:#D9721E40;--po:0;--fo:.55}
+.rays::before{background:var(--grain),radial-gradient(60% 34% at 50% 40%,var(--lamp),#0000),repeating-conic-gradient(from 3deg at 50% 40%,var(--ray,#FFFAEE1c) 0 6deg,#0000 6deg 12deg)}
+.yel.rays{--ray:#E3821F4d} .blue.rays>i{display:none}
+/* the sash: the woven band where the two halves of a court card meet */
+.sash{position:absolute;left:0;right:0;top:calc(100% - var(--low) + var(--cut) - 12px);height:24px;transform:skewY(-7.407deg);transform-origin:0 50%;filter:drop-shadow(0 5px 7px #14061480);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='24'%3E%3Cpath d='M0 0h32v24H0Z' fill='%23FFFAEE'/%3E%3Cpath d='M0 4h32M0 20h32' stroke='%23211B38' stroke-width='1.4'/%3E%3Cpath d='M8 7l6 5-6 5-6-5Z' fill='%23C92133'/%3E%3Cpath d='M24 7l6 5-6 5-6-5Z' fill='%232447B0'/%3E%3Ccircle cx='16' cy='12' r='1.5' fill='%23F8BE38'/%3E%3Ccircle cx='0' cy='12' r='1.5' fill='%23F8BE38'/%3E%3Ccircle cx='32' cy='12' r='1.5' fill='%23F8BE38'/%3E%3C/svg%3E") 6px 0/32px 24px}
+
+.up,.dn{position:absolute;left:var(--in);right:var(--in);z-index:2;display:flex;flex-direction:column}
+.up{top:calc(var(--ft) + 2px);bottom:calc(var(--low) - var(--cut)*.15 + 18px);color:var(--paper)}
+.dn{bottom:calc(var(--fb) + 9px);gap:var(--gap);color:var(--paper)}
+.up.onp,.dn.onp{color:var(--ink)}
+
+/* ---- parts */
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:46px;font-size:18px;flex:none;padding:0 4px}
+.bar>*{white-space:nowrap} .bar button{height:46px;font-weight:700;display:flex;gap:5px;align-items:center}
+.bar .night{justify-self:end} .bar .ic{width:23px;height:23px} .ic{width:26px;height:26px;flex:none}
+
+.card{display:block;width:var(--cw);height:max-content;flex:none;border-radius:calc(var(--cw)*.085);box-shadow:0 1px 1px #1a0b1a59,var(--shadow)}
+.card svg{width:100%}
+.hand{display:flex;align-items:center;gap:var(--gap);flex:none;padding:8px 5px 0 0}
+.idx{width:72px;flex:none;text-align:center;line-height:1}
+.idx b{display:block;font-size:104px;line-height:.8;letter-spacing:-.03em;margin-left:-.03em} .idx span{display:block;font-size:20px;font-weight:700;margin-top:10px}
+.fan{display:flex} .fan .card+.card{margin-left:calc(var(--cw)*-.35)}
+.fan .card:first-child{rotate:-3deg;translate:0 2px} .fan .card:last-child{rotate:3deg;translate:0 2px}
+.fan.three{margin-left:-6px} .fan.three .card+.card{margin-left:calc(var(--cw)*-.09)} .fan.three .card:nth-child(2){translate:0 -4px}
+.live{position:relative;width:var(--cw);height:calc(var(--cw)*1.4);margin-left:auto;border-radius:9px;overflow:hidden;flex:none;box-shadow:0 0 0 4px var(--yel),0 0 0 5.5px #5a1420,var(--shadow)}
+/* .near: a card is in the picture but not read yet. The window grows over the hand, so the player sees where to hold it */
+.live{transform-origin:100% 0;transition:transform 200ms var(--ease)} .live.near{transform:scale(1.9);z-index:4}
+.card.live{height:auto;overflow:visible} .off-air{display:flex;align-items:center;justify-content:center;background:var(--ink-deep);color:var(--paper)}
+
+.word,.pokw,.sash,.band,.half{pointer-events:none} /* a big Thai letter has a tall hit area: without this it covers the back button */
+.word{flex:1 1 0;min-height:0;position:relative;margin:14px 0 14px} .word svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 7px 7px #1a06144d)}
+.word text{font:700 100px Plex,sans-serif;stroke-linejoin:round;letter-spacing:0}
+.why{font-size:27px;font-weight:700;text-align:center;line-height:1.35;margin:10px 0 0;flex:none}
+.odds{font-size:25px;font-weight:700;text-align:center;line-height:1;flex:none;white-space:nowrap} .odds b{font-size:52px;letter-spacing:-.02em;margin-left:8px;vertical-align:-5px}
+.next{font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex:none;white-space:nowrap}
+
+/* names instead of points: three cards in the middle, the name under them */
+.named .hand{justify-content:center;padding-right:0} .named .fan{margin:0} .named .why{color:var(--ink);font-size:30px;margin-top:12px} .idx .x{margin-top:5px;color:var(--yel)} .onp .idx .x{color:#B81A2C}
+.rest{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;--cw:112px} .rest .other{padding:0 26px;font-size:25px}
+
+/* buttons are little cards: paper or ink, a fine line inside, a printed foot */
+.btn{position:relative;border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:var(--b);color:var(--f);box-shadow:inset 0 0 0 2px var(--e,var(--b)),0 3px 0 var(--foot,#0003),0 8px 14px -8px #1a0b1a99;transition:translate var(--quick) var(--ease)}
+.btn::after{content:"";position:absolute;inset:5px;border-radius:8px;border:1px solid;opacity:.4;pointer-events:none}
+.btn:active{translate:0 3px;box-shadow:inset 0 0 0 2px var(--e,var(--b))}
+.other{height:64px;font-size:29px;--b:#37305A;--f:var(--paper);--e:var(--paper);--foot:#0E0A1C}
+.other b{font-size:34px;margin-left:14px;padding-left:16px;border-left:1.5px solid;border-image:linear-gradient(currentColor,currentColor) 1;line-height:1.05;letter-spacing:-.01em}
+.onp .other{--b:var(--paper);--f:#B81A2C;--e:var(--red);--foot:#D9C3A6}
+.quiet{display:grid;grid-template-columns:1fr 1.2fr;height:46px;font-size:18px;font-weight:700}
+.quiet button{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap} .quiet button+button{box-shadow:-1.5px 0 0 #FFFAEE4d}
+.trio{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:var(--gap)}
+.trio .btn{height:94px;font-size:31px} .trio .pip{position:absolute;font-size:15px;left:11px;top:11px;opacity:.95} .trio .pip+.pip{left:auto;top:auto;right:11px;bottom:11px;rotate:180deg}
+.won{--b:var(--blue);--f:var(--paper);--foot:var(--blue-deep)} .trio .won{font-size:39px} .won .pip{color:var(--yel)}
+.tie{--b:var(--paper);--f:var(--ink);--e:var(--ink);--foot:#CBB48F} .tie .pip{color:var(--red)}
+.lost{--b:var(--ink);--f:var(--paper);--foot:#0B0716}
+.solid{--b:var(--ink);--f:var(--paper);--foot:#0B0716;height:58px;font-size:21px;padding:0 20px;gap:9px}
+.dn .solid.light{--b:var(--paper);--f:var(--ink);--foot:#0B0716}
+.tag{align-self:center;background:var(--paper);color:var(--ink);font-size:19px;padding:7px 16px 8px;border-radius:9px;margin-top:6px;box-shadow:var(--shadow),inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--line)} .tag b{margin-left:4px}
+
+/* ---- camera screens */
+.pic{position:absolute;inset:0;overflow:hidden;background:#33201B} .pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* outlines of the cards the camera sees; .reads = the picture the reader works on, never looked at */
+.marks polygon{fill:none;stroke:#FFFAEE;stroke-width:7px;stroke-linejoin:round;vector-effect:non-scaling-stroke} .marks .unread{stroke:var(--yel)} .live .marks polygon{stroke-width:3px}
+/* the small window shows only the part of a tall picture that is read, so the cards are larger */
+.live .pic>*{transform:scale(1.33)}
+/* the places to hold the cards are shown: nothing is being read, so nothing is outlined, the old hand neither */
+.pic:has(+.guide) .marks{display:none}
+.reads{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.see{position:absolute;inset:auto 0 0;height:calc(var(--low) + var(--cut))} .guide{position:absolute;inset:0;width:100%;height:100%}
+.top .shade{position:absolute;inset:0 0 auto;height:calc(var(--ft) + 120px);background:linear-gradient(#120608D9,#12060899 55%,#0000)}
+.cam .half.top::before,.cam .half.top>i,.bot:has(.see)::before,.bot:has(.see)>i{display:none} .cam .top::after,.bot:has(.see)::after{--fo:.6;z-index:2}
+.cam.nap .half.top::before,.cam.nap .half.top>i{display:block}
+.cam{--low:206px} .cam .dn{flex-direction:row;align-items:end;justify-content:space-between}
+.cam h1{font-size:31px;line-height:1.28;white-space:nowrap} .slots{display:flex;gap:8px;--cw:56px}
+.cam .right{display:flex;flex-direction:column;align-items:end;gap:10px}
+.wait{position:relative} .wait::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid var(--ink);border-right-color:#0000;background:#FFFAEE;box-shadow:0 0 0 4px var(--paper);animation:spin .9s linear infinite}
+@keyframes spin{to{rotate:1turn}}
+.ask{--low:308px} .ask .dn{flex-direction:column;align-items:stretch;gap:12px} .ask .row{display:flex;justify-content:space-between;align-items:center}
+.guess{padding:0 2px;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)} .guess button{border-radius:9px} .guess .card{width:100%;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px #CBB48F,var(--shadow);border-radius:7px}
+.ask .solid{height:52px} .yesno{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)} .guess:has(+.yesno){grid-template-columns:repeat(5,1fr)}
+.deal{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px} .deal .btn{height:58px;font-size:25px;--b:var(--ink);--f:var(--paper);--foot:#120D22} .deal .on{--b:var(--paper);--f:var(--ink);--foot:#CBB48F}.deal .wide{font-size:20px}
+
+/* ---- answers */
+.stay{--low:270px} .stay .word{margin:14px 0 12px} .stay .hand{--cw:110px;padding-right:12px} .stay .fan{margin-left:auto} .stay .fan .card+.card{margin-left:calc(var(--cw)*-.1)}
+.off .hand{justify-content:space-between;--cw:112px;padding:10px 12px 0 8px} .off .why{margin:-4px 0 6px}
+.off{--low:258px} .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)} .pair .btn{height:96px;font-size:46px;padding-top:2px} .pair .d{--b:var(--red);--f:var(--paper);--foot:#7E0E1C} .pair .s{--b:var(--ink);--f:var(--paper);--foot:#0B0716}
+.off .quiet button+button{box-shadow:-1.5px 0 0 var(--line)}
+/* card 3: the face of a ten; one pip per ten percent */
+.third{--low:0px} .third .sash{display:none} .third .top{clip-path:none} .third .up{bottom:calc(var(--fb) + 9px)}
+.ten{flex:1;min-height:0;position:relative;margin:16px 0 14px;color:var(--red)} .ten>.pip{position:absolute;width:46px;height:46px;margin:-23px} .ten .no{color:#E9D9BF}
+.ten div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);line-height:1}
+.ten strong{font-size:min(41cqw,20cqh);letter-spacing:-.05em;line-height:.86;white-space:nowrap} .ten small{font-size:.46em;letter-spacing:0;vertical-align:.62em;margin-left:.06em} .ten p{font-size:25px;font-weight:700;margin-top:14px}
+
+/* ---- pok: the court figure comes out */
+.pok{--low:430px;--cw:82px} .fig svg{height:100%;width:auto} .pok .top .fig{position:absolute;left:50%;height:calc(100% - var(--low) + var(--cut)*.5 - var(--ft) - 14px);bottom:calc(var(--low) - var(--cut)*.5 - 22px);width:auto;translate:-50% 0;filter:drop-shadow(0 6px 8px #7a2c0866)}
+.band{position:absolute;left:0;right:0;height:112px;top:calc(100% - var(--low) + var(--cut) - 56px);transform:skewY(-7.407deg);transform-origin:0 50%;background:linear-gradient(var(--ink),var(--ink)) 0 20px/100% 72px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='112'%3E%3Cpath d='M0 0h32v112H0Z' fill='%23FFFAEE'/%3E%3Cpath d='M0 3h32M0 109h32' stroke='%23211B38' stroke-width='1.4'/%3E%3Cpath d='M8 6l6 5-6 5-6-5ZM8 96l6 5-6 5-6-5Z' fill='%23C92133'/%3E%3Cpath d='M24 6l6 5-6 5-6-5ZM24 96l6 5-6 5-6-5Z' fill='%232447B0'/%3E%3C/svg%3E") 6px 0/32px 112px;filter:drop-shadow(0 8px 10px #14061480)}
+.pokw{position:absolute;z-index:3;left:0;right:0;height:158px;top:calc(100% - var(--low) + var(--cut)*.5 - 82px);rotate:-7.407deg} .pokw svg{width:100%;height:100%;overflow:visible} .pokw text{font:700 100px Plex,sans-serif;stroke-linejoin:round} .pokw .p{font-size:80px} .pokw .n{font-size:134px}
+.pok .dn{gap:12px} .pok .hand{justify-content:center;gap:20px;padding:0}
+.deng b{display:block;font-size:37px;line-height:1.15} .deng span{font-size:19px;font-weight:700;white-space:nowrap}
+
+/* ---- the moment after a result */
+.res{--low:216px} .res .word{flex:1.25 1 0;margin-top:4px} .res .word.score{flex:1 1 0;margin:0} .res .hand{justify-content:center;gap:20px;padding:6px 0 0;--cw:90px}
+.res .dn{align-items:center;bottom:calc(var(--fb) + 22px)} .res .dn .tag{font-size:23px;font-weight:700;padding:9px 20px 11px}
+.asks{text-align:center;font-size:20px;font-weight:700;margin:0 0 10px} .res.lose .deal{margin-bottom:14px}
+.rain{position:absolute;inset:0;overflow:hidden} .rain i{position:absolute;inset:auto;color:var(--k)} .rain .pip{width:100%;height:auto}
+
+/* ---- by hand */
+.pick{--low:calc(100cqh - var(--ft) - 192px)} .pick .up{bottom:auto} .pick .headr{display:flex;justify-content:space-between;align-items:center;--cw:84px;padding:8px 4px 0}
+.pick h1{font-size:32px;line-height:1.3} .pick h1 small{display:block;font-size:19px;font-weight:700;color:var(--soft);white-space:nowrap} .pick .slots{--cw:80px} .pick .now{box-shadow:0 0 0 3px var(--paper),0 0 0 7px var(--blue)}
+.pick .dn{top:calc(100% - var(--low) + var(--cut) + 26px)}
+.keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:var(--gap)}
+.key{line-height:1;--b:linear-gradient(160deg,#FFFDF6,#F5E9D2);--f:var(--ink);--e:#0000;--foot:#0B0716;font-size:40px;border-radius:9px;letter-spacing:-.02em} .key::after{opacity:.22;border-radius:5px}
+.key .pip{position:absolute;font-size:11px;left:10px;top:10px;opacity:.55}.key .pip+.pip{left:auto;top:auto;right:10px;bottom:10px;rotate:180deg}
+.key.court{font-size:33px;justify-content:flex-start;align-items:flex-start;padding:7px 0 0 11px;overflow:hidden} .key .figure{position:absolute;width:64px;height:auto;right:1px;bottom:5px} .key.flip .figure{scale:-1 1} .key.had{--b:var(--yel);--foot:#8A5A08} .key.same{grid-column:span 2;--b:#37305A;--f:var(--paper);--e:var(--paper);font-size:21px;letter-spacing:0} .key.del{--b:#0000;--f:var(--paper);--foot:#0000;box-shadow:none}.key.del::after{display:none}.key.del .ic{width:32px;height:32px}
+
+/* ---- tonight */
+.night{--low:calc(100cqh - var(--ft) - 196px)} .night .up{bottom:auto} .sum{display:flex;align-items:center;justify-content:space-between;padding:0 6px} .sum h1{font-size:34px} .sum .word{flex:none;width:210px;height:104px;margin:0}
+.wtl{display:flex;gap:20px;font-size:20px;font-weight:700;padding:2px 6px 0} .wtl b{font-size:34px;margin-right:6px}
+.night .dn{top:calc(100% - var(--low) + var(--cut) + 14px);gap:0;justify-content:space-between}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px} .tiles .btn{height:68px;font-size:24px;border-radius:8px;letter-spacing:-.02em;cursor:default}.tiles .btn::after{inset:4px;border-radius:5px}
+.vs{display:grid;grid-template-columns:1fr 1fr;border-block:1.5px solid var(--line)} .vs div{padding:11px 6px 12px} .vs div+div{border-left:1.5px solid var(--line);padding-left:18px}
+.vs dt{font-size:20px;font-weight:700} .vs dd{margin:0;font-size:46px;font-weight:700;line-height:1.08;letter-spacing:-.02em} .vs .of{font-size:18px;font-weight:500;line-height:1.4;letter-spacing:0;color:var(--soft)} .plus{color:var(--blue)}
+.best{display:flex;align-items:center;justify-content:space-between;--cw:84px;padding:0 10px 0 6px} .best p{font-size:20px;font-weight:700} .best p b{display:block;font-size:30px;line-height:1.25} .best small{font-size:18px;color:var(--soft)}
+.text{height:44px;font-size:18px;font-weight:700;color:var(--soft);align-self:center;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--line)}
+.none{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:28px;font-weight:700;--cw:120px}
+
+/* ---- house rules */
+.rules{--low:calc(100cqh - var(--ft) - 128px)} .rules .up{bottom:auto} .rules h1{font-size:34px;line-height:1.3;padding:0 6px}
+.rules .dn{top:calc(100% - var(--low) + 13px);bottom:0;left:0;right:0;display:block;overflow-y:auto;padding:calc(var(--cut) + 12px) 20px calc(var(--fb) + 16px);clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%)}
+.rules .bot::after{display:none}
+.rule{padding:0 0 18px} .rule+.rule{border-top:1.5px solid var(--line);padding-top:14px} .rule>b{font-size:21px} .rule small span{display:block} .rule small{display:block;font-size:18px;line-height:1.45;color:var(--soft);margin-top:10px}
+.choices{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:9px} .choices .btn{height:52px;font-size:18px;--b:var(--paper);--f:var(--ink);--e:var(--line);--foot:#E0D0B4;letter-spacing:-.01em}.choices .btn::after{opacity:0}
+.choices .on{--b:var(--ink);--f:var(--paper);--e:var(--ink);--foot:#0B0716}.choices .on::after{opacity:.4}
+.notes{border-top:1.5px solid var(--line);padding-top:14px;font-size:18px;line-height:1.45} .notes span{white-space:nowrap} .notes p+p{margin-top:8px}
+
+/* ---- what the app adds to the pictures */
+button.next{padding:10px 8px;margin:-2px auto -10px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px} button.live{overflow:visible} button.live::after{content:attr(data-label);position:absolute;inset:auto 0 0;padding:2px 0 3px;border-radius:0 0 6px 6px;background:var(--yel);color:var(--ink);font-size:18px;line-height:1.3;font-weight:700;text-align:center;white-space:nowrap}
+.quiet:has(button:only-child){grid-template-columns:1fr} .quiet:empty{display:none}
+.bar button:disabled{opacity:.45} .key:disabled{opacity:.38} .key.had:disabled{--b:var(--paper)} .key.same.on{--b:var(--yel);--f:var(--ink);--e:var(--yel);--foot:#8A5A08}
+.deal .wide{min-width:104px} .cam .tag+.deal{margin-top:12px}
+.pick .deal .btn{--b:#37305A;--e:#FFFAEE80} .pick .deal .on{--b:var(--paper);--e:var(--paper)}
+.pick.of3 .slots{--cw:64px} .pick.of3 h1 small{font-size:16px} .pick h1{white-space:nowrap}
+.fan.three+.deng b{font-size:26px} .res .fan.three{--cw:72px}
+.texts{display:flex;justify-content:center;gap:34px}
+.scroll{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.night.long .dn{bottom:0;left:0;right:0;padding:calc(var(--cut) + 16px) var(--in) calc(var(--fb) + 14px);top:calc(100% - var(--low) + 12px);display:block;overflow-y:auto;clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%)} .night.long .bot::after{display:none} .night.long .vs{margin:14px 0}
+
+/* ---- sizes. The phone is the container, so no script and no class is needed.
+   Under 800 high: Safari with its bars. Under 690 high: small phones. Under 385 wide: narrow phones. */
+@container phone (max-height:800px){
+  .face{--cw:88px} .draw{--low:204px} .stay{--low:262px} .stay .hand{--cw:92px} .pok{--low:404px;--cw:74px} .res{--low:178px} .cam{--low:186px} .ask{--low:290px} .off .hand{--cw:96px}
+  .word{margin:10px 0} .stay .word{margin:12px 0 8px} .pok .dn{gap:9px}
+  .night{--low:calc(100cqh - var(--ft) - 188px)} .night .sum .word{height:92px} .night .dn{top:calc(100% - var(--low) + var(--cut) + 8px)} .tiles .btn{height:58px} .best{--cw:68px} .vs div{padding:7px 6px 8px} .vs div+div{padding-left:18px} .vs dd{font-size:40px} .text{height:42px}
+}
+@container phone (max-height:689px){
+  .face{--cw:74px} .bar{height:42px} .hand{padding-top:4px} .stay .hand{--cw:78px} .res .hand{--cw:72px} .off .hand{--cw:80px}
+  .idx{width:62px} .idx b{font-size:82px} .idx span{font-size:18px;margin-top:7px}
+  .why{font-size:23px;margin-top:4px} .odds{font-size:22px} .odds b{font-size:42px} .next{font-size:18px;margin-top:4px} .word{margin:8px 0 7px} .stay .word{margin:8px 0 6px}
+  .other{height:54px;font-size:25px} .other b{font-size:29px} .quiet{height:42px} .trio .btn{height:78px;font-size:27px} .trio .won{font-size:33px} .trio .pip{font-size:13px;left:9px;top:9px} .trio .pip+.pip{right:9px;bottom:9px}
+  .draw{--low:184px} .stay{--low:222px} .pok{--low:338px;--cw:64px} .res{--low:142px} .cam{--low:168px} .ask{--low:278px} .off{--low:222px} .pair .btn{height:78px;font-size:38px}
+  .third .hand{padding-top:2px} .ten{margin:12px 0 10px} .ten>.pip{width:36px;height:36px;margin:-18px} .ten p{font-size:22px;margin-top:8px}
+  .band{transform:skewY(-7.407deg) scaleY(.82)} .pokw{height:126px;top:calc(100% - var(--low) + var(--cut)*.5 - 66px)} .deng b{font-size:30px} .deng span{font-size:18px}
+  .deal .btn{height:50px;font-size:22px} .deal .wide{font-size:18px} .asks{font-size:18px;margin-bottom:7px} .res.lose .deal{margin-bottom:8px} .res .dn{bottom:calc(var(--fb) + 13px)} .res .dn .tag{font-size:20px}
+  .cam h1,.pick h1{font-size:27px} .solid{height:52px} .ask .solid{height:46px}
+  .pick{--low:calc(100cqh - var(--ft) - 150px)} .pick .slots{--cw:62px} .pick .headr{padding-top:3px} .pick .dn{top:calc(100% - var(--low) + var(--cut) + 20px)} .keys,.keys+.solid{--gap:8px} .key{font-size:32px} .key.court{font-size:25px;padding:6px 0 0 9px} .key .figure{width:50px;bottom:4px} .key.same{font-size:20px}
+  .night .dn{bottom:0;left:0;right:0;padding:calc(var(--cut) + 16px) var(--in) 14px;top:calc(100% - var(--low) + 12px);display:block;overflow-y:auto;clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%)} .night .bot::after{display:none} .tiles .btn{height:62px} .vs{margin:14px 0} .best{--cw:84px} .text{display:block;margin:12px auto 0;height:44px} .none{margin-top:40px}
+  .rules{--low:calc(100cqh - var(--ft) - 104px)} .rules h1{font-size:29px}
+}
+/* an old small iPhone in Safari, with its bars */
+@container phone (max-height:600px){
+  .face{--cw:60px} .stay .hand{--cw:62px} .off .hand{--cw:64px} .idx b{font-size:64px} .idx span{font-size:17px;margin-top:4px} .word{margin:5px 0 4px} .stay .word{margin:5px 0 4px}
+  .why{font-size:20px;margin-top:1px} .odds b{font-size:34px} .bar{height:42px}
+  .other{height:46px;font-size:23px} .other b{font-size:26px} .trio .btn{height:64px} .draw{--low:166px} .stay{--low:192px} .pok{--low:300px} .off{--low:200px} .pair .btn{height:64px} .ten p{font-size:19px;margin-top:4px}
+}
+@container phone (max-width:385px){
+  .bar{font-size:17px} .idx{width:62px} .hand{gap:8px} .fan .card+.card{margin-left:calc(var(--cw)*-.4)} .solid{padding:0 14px;font-size:19px} .cam h1{font-size:26px} .slots{--cw:50px} .quiet{font-size:17px} .quiet button{gap:6px}
+  .headr h1{font-size:27px} .tiles .btn{font-size:21px} .best b{white-space:nowrap} .best .three{--cw:62px} .sum .word{width:190px} .wtl{gap:14px;font-size:19px} .wtl b{font-size:30px} .deal{gap:6px}
+}
+
+/* ---- motion: every move is one class on the leaving or the entering screen, put on and taken off by Stage.tsx */
+:root{--close:cubic-bezier(.45,.25,.25,1)}
+.stage{position:fixed;inset:0;overflow:hidden;perspective:1100px} .layer{position:absolute;inset:0} .old{pointer-events:none}
+@media (min-width:441px){.stage{width:430px;margin:0 auto}}
+/* 1 The answer arrives: the two halves of the card close along the cut, then the word is stamped */
+.m-answer>.ph{background:none!important} .m-answer>.ph::before,.old.m-open>.ph::before{display:none}
+.m-answer .top{animation:from-left 320ms var(--close) both} .m-answer .bot{animation:from-right 320ms var(--close) both}
+.m-answer .sash,.m-answer .band{animation:sash-in 320ms var(--close) both}
+.m-answer .bar,.m-answer .hand,.m-answer .odds,.m-answer .next,.m-answer .why,.m-answer .dn{animation:fade 140ms 200ms both}
+.m-answer .word,.m-answer .pokw{animation:stamp 220ms 150ms var(--ease) both}
+.m-answer .fig{animation:rise 300ms 80ms var(--ease) both}
+.m-answer .dn .hand,.m-answer .dn .odds{animation:none}
+/* 2 Card 3 is there: the halves open along the cut, the third card lands, the pips count up */
+.old.m-open{z-index:2} .old.m-open>.ph{background:none!important} .old.m-open .top{animation:from-left 260ms cubic-bezier(.6,0,.8,.3) reverse both} .old.m-open .bot{animation:from-right 260ms cubic-bezier(.6,0,.8,.3) reverse both} .old.m-open .sash,.old.m-open .up,.old.m-open .dn{animation:fade 110ms reverse both}
+.m-third .hand .card:last-child{animation:land 260ms 100ms var(--ease) both} .m-third .ten>.pip{animation:pop 150ms calc(70ms + var(--n)*18ms) var(--ease) both} .m-third .ten div{animation:stamp 220ms 120ms var(--ease) both}
+/* 3 A result is tapped: the whole card turns over */
+.old.m-turn{animation:turn-off 150ms cubic-bezier(.5,0,.9,.6) both} .m-turn-in{animation:turn-on 210ms 150ms var(--ease) both} .m-turn-in .score{animation:stamp 180ms 200ms var(--ease) both} .m-turn-in .rain i{animation:drop 200ms calc(140ms + var(--n)*6ms) var(--ease) both}
+/* 4 The next round: the card is dealt away, the camera was already running under it */
+.old.m-deal{z-index:2;animation:deal 340ms cubic-bezier(.45,0,.7,.4) both;box-shadow:0 0 40px #000a}
+.m-under .tag{animation:pop 200ms 180ms var(--ease) both}
+/* 5 Side pages: up and down like a card put on the table */
+.m-up{z-index:2;animation:up 260ms var(--ease) both} .old.m-down{z-index:2;animation:up 220ms cubic-bezier(.5,0,.8,.4) reverse both}
+/* one key, one card: the slot turns from back to face */
+.m-flip{animation:flip 200ms var(--ease) both}
+
+/* 13% of the width = the slope of the cut */
+@keyframes from-left{from{transform:translate(-100%,13cqw)}} @keyframes from-right{from{transform:translate(100%,-13cqw)}}
+@keyframes sash-in{from{clip-path:inset(-30px 50% -30px 50%)}to{clip-path:inset(-30px 0 -30px 0)}}
+@keyframes fade{from{opacity:0}} @keyframes stamp{from{opacity:0;scale:1.22}} @keyframes pop{from{opacity:0;scale:.4}} @keyframes rise{from{transform:translateY(34%)}}
+@keyframes land{from{opacity:0;translate:30px -14px;scale:1.2;rotate:12deg}} @keyframes drop{from{opacity:0;translate:0 -70px}}
+@keyframes turn-off{to{transform:rotateY(90deg)}} @keyframes turn-on{from{transform:rotateY(-90deg)}} @keyframes flip{from{transform:rotateY(90deg)}}
+@keyframes deal{to{transform:translate(-118%,-9%) rotate(-15deg)}} @keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
